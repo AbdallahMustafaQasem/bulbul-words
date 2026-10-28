@@ -27,3 +27,4 @@ keystore.properties
 mapping.txt
 .kotlin/
 /.idea/
+/local.properties.parent-test.txt
