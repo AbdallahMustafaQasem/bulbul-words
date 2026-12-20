@@ -24,6 +24,7 @@ class MainActivity : ComponentActivity() {
         else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         Settings.init(applicationContext)
         Progress.init(applicationContext)
+        com.amq.bulbulwords.data.Engage.init(applicationContext)
         com.amq.bulbulwords.data.ParentLock.init(applicationContext)
         speaker = Speaker(applicationContext)
         com.amq.bulbulwords.data.Ads.init(applicationContext)
@@ -39,6 +40,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         com.amq.bulbulwords.data.Ads.onAppBackgrounded()
+        com.amq.bulbulwords.data.Music.stop()
+        com.amq.bulbulwords.data.Synth.shutdown()
         super.onStop()
     }
 

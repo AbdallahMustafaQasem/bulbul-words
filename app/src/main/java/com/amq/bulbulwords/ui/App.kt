@@ -78,13 +78,27 @@ import com.amq.bulbulwords.games.GameHost
 import com.amq.bulbulwords.games.Ink
 import com.amq.bulbulwords.games.KidBg
 import kotlinx.coroutines.launch
+import com.amq.bulbulwords.ui.motion.hop
+import com.amq.bulbulwords.ui.motion.wiggle
+import com.amq.bulbulwords.ui.motion.bouncyClick
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import com.amq.bulbulwords.data.Engage
+import com.amq.bulbulwords.data.Fx
+import com.amq.bulbulwords.data.Music
+import com.amq.bulbulwords.data.Sounds
 import androidx.compose.runtime.rememberCoroutineScope
 
 private sealed interface Screen {
-    data object Tabs : Screen
+    data object Train : Screen
+    data class Hub(val id: com.amq.bulbulwords.ui.train.WagonId) : Screen
+    data class MusicDoor(val door: Int) : Screen
     data class Learn(val cat: Category) : Screen
-    data class Play(val game: GameDef, val cat: Category?) : Screen
-    data class Result(val game: GameDef, val cat: Category?, val score: Int, val total: Int) : Screen
+    data class Play(val game: GameDef, val cat: Category?, val double: Boolean = false) : Screen
+    data class Result(val game: GameDef, val cat: Category?, val score: Int, val total: Int, val double: Boolean = false) : Screen
+    data class Act(val def: ActDef) : Screen
+    data object Journey : Screen
+    data object Garage : Screen
 }
 
 /**
@@ -107,14 +121,21 @@ fun App(speaker: Speaker) {
 
 private val AdStripBg = Color(0xFFF1F1F4)
 
+/** Every game, grouped: today's mystery game is picked from this list. */
+internal val ALL_GAMES: List<GameDef> get() = GAMES + FUN_GAMES + LEARN_GAMES + PUZZLE_GAMES + SEASON_GAMES
+
 @Composable
 private fun AppContent(speaker: Speaker) {
-    var screen by remember { mutableStateOf<Screen>(Screen.Tabs) }
-    var tab by remember { mutableIntStateOf(0) }
+    var stack by remember { mutableStateOf(listOf<Screen>(Screen.Train)) }
+    val screen = stack.last()
+    fun push(s: Screen) { stack = stack + s }
+    fun pop() { if (stack.size > 1) stack = stack.dropLast(1) }
+    fun replace(s: Screen) { stack = stack.dropLast(1) + s }
     var seconds by remember { mutableIntStateOf(0) }
     var locked by remember { mutableStateOf(false) }
+    var breakShown by remember { mutableStateOf(false) }
 
-    androidx.activity.compose.BackHandler(enabled = screen !is Screen.Tabs) { screen = Screen.Tabs }
+    androidx.activity.compose.BackHandler(enabled = stack.size > 1) { pop() }
 
     // Play-time limit: counts time while the app is on screen; a parent can unlock another period.
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
@@ -125,7 +146,7 @@ private fun AppContent(speaker: Speaker) {
             if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
                 seconds++
                 val limit = Settings.playMinutes
-                if (limit > 0 && seconds >= limit * 60 + Ads.bonusSeconds) { locked = true; speaker.stop(); break }
+                if (limit > 0 && seconds >= limit * 60 + Ads.bonusSeconds) { locked = true; speaker.stop(); Music.stop(); break }
             }
         }
     }
@@ -140,109 +161,209 @@ private fun AppContent(speaker: Speaker) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        when (val s = screen) {
-            Screen.Tabs -> TabsScreen(
-                tab, { tab = it }, speaker,
-                onLearn = { screen = Screen.Learn(it) },
-                onPlay = { g, c -> screen = Screen.Play(g, c) },
-            )
-            is Screen.Learn -> LearnScreen(s.cat, speaker) { screen = Screen.Tabs }
-            is Screen.Play -> {
-                val host = remember(s) {
-                    GameHost(
-                        pool = WordRepo.of(s.cat), speaker = speaker, accent = s.game.color,
-                        onBack = { screen = Screen.Tabs },
-                        onFinish = { sc, tot ->
-                            Progress.record(s.game.id, sc, tot)
-                            Progress.addStars(if (tot == 0) 0 else (sc * 3 / tot))
-                            Sfx.win(); speaker.praise()
-                            screen = Screen.Result(s.game, s.cat, sc, tot)
-                        },
-                    )
+        androidx.compose.animation.AnimatedContent(
+            targetState = screen,
+            transitionSpec = {
+                val forward = targetState !is Screen.Train && (initialState is Screen.Train || initialState is Screen.Hub || initialState is Screen.MusicDoor)
+                if (Settings.calm) androidx.compose.animation.fadeIn(tween(150)) togetherWith androidx.compose.animation.fadeOut(tween(150))
+                else if (forward) (androidx.compose.animation.scaleIn(tween(380), initialScale = 0.6f) + androidx.compose.animation.fadeIn(tween(300))) togetherWith
+                    (androidx.compose.animation.scaleOut(tween(300), targetScale = 1.15f) + androidx.compose.animation.fadeOut(tween(250)))
+                else (androidx.compose.animation.scaleIn(tween(350), initialScale = 1.15f) + androidx.compose.animation.fadeIn(tween(300))) togetherWith
+                    (androidx.compose.animation.scaleOut(tween(300), targetScale = 0.6f) + androidx.compose.animation.fadeOut(tween(250)))
+            },
+            label = "nav",
+        ) { s ->
+            when (s) {
+                Screen.Train -> com.amq.bulbulwords.ui.train.TrainHome(
+                    speaker,
+                    onWagon = { push(Screen.Hub(it)) },
+                    onMystery = {
+                        val list = ALL_GAMES
+                        push(Screen.Play(list[Engage.mysteryGameIndex(list.size)], null, double = true))
+                    },
+                    onJourney = { push(Screen.Journey) },
+                    onGarage = { push(Screen.Garage) },
+                )
+                is Screen.Hub -> HubScreen(s.id, speaker, ::pop,
+                    onLearn = { push(Screen.Learn(it)) },
+                    onPlay = { g, c -> push(Screen.Play(g, c)) },
+                    onDoor = { push(Screen.MusicDoor(it)) },
+                    onAct = { push(Screen.Act(it)) },
+                    onJourney = { push(Screen.Journey) },
+                    onGarage = { push(Screen.Garage) },
+                )
+                is Screen.MusicDoor -> MusicDoorScreen(s.door, ::pop) { push(Screen.Act(it)) }
+                is Screen.Act -> {
+                    val ctx = remember(s) { ActCtx(speaker, s.def.color, ::pop) { push(Screen.Act(it)) } }
+                    Box(Modifier.fillMaxSize()) { s.def.content(ctx) }
                 }
-                Box(Modifier.fillMaxSize().background(KidBg), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = 720.dp).fillMaxHeight()) { s.game.content(host) }
-                    FeedbackOverlay(host)
+                Screen.Journey -> com.amq.bulbulwords.ui.engage.JourneyScreen(speaker, ::pop)
+                Screen.Garage -> com.amq.bulbulwords.ui.engage.GarageScreen(speaker, ::pop)
+                is Screen.Learn -> LearnScreen(s.cat, speaker) { pop() }
+                is Screen.Play -> {
+                    val host = remember(s) {
+                        GameHost(
+                            pool = WordRepo.of(s.cat), speaker = speaker, accent = s.game.color, gameId = s.game.id,
+                            onBack = { pop() },
+                            onFinish = { sc, tot ->
+                                Progress.record(s.game.id, sc, tot)
+                                val stars = if (tot == 0) 1 else (sc * 3 / tot)
+                                Progress.addStars(if (s.double) stars * 2 else stars)
+                                if (s.double) Engage.markMysteryDone()
+                                Engage.onGameFinished()
+                                Sounds.playFx(Fx.CHEER, 0.6f); speaker.praise()
+                                replace(Screen.Result(s.game, s.cat, sc, tot, s.double))
+                            },
+                        )
+                    }
+                    Box(Modifier.fillMaxSize().background(KidBg), contentAlignment = Alignment.TopCenter) {
+                        Box(Modifier.widthIn(max = 720.dp).fillMaxHeight()) { s.game.content(host) }
+                        FeedbackOverlay(host)
+                        com.amq.bulbulwords.games.ComboOverlay(host)
+                        com.amq.bulbulwords.games.TutorialHand(host)
+                    }
                 }
-            }
-            is Screen.Result -> {
-                val resCtx = androidx.compose.ui.platform.LocalContext.current
-                // The interstitial opens only after a deliberate tap on "again"/"home" (a screen transition), never the
-                // moment the result appears, when the child may still be tapping the last answer.
-                val leave = { next: Screen -> screen = next; resCtx.findActivity()?.let { Ads.maybeShowInterstitial(it) }; Unit }
-                Box(Modifier.fillMaxSize().background(KidBg), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = 640.dp).fillMaxHeight()) {
-                        ResultScreen(s, onAgain = { leave(Screen.Play(s.game, s.cat)) }, onHome = { leave(Screen.Tabs) })
+                is Screen.Result -> {
+                    val resCtx = androidx.compose.ui.platform.LocalContext.current
+                    // The interstitial opens only after a deliberate tap on "again"/"home" (a screen transition), never the
+                    // moment the result appears, when the child may still be tapping the last answer.
+                    val leave = { next: Screen? -> if (next != null) replace(next) else pop(); resCtx.findActivity()?.let { Ads.maybeShowInterstitial(it) }; Unit }
+                    Box(Modifier.fillMaxSize().background(KidBg), contentAlignment = Alignment.TopCenter) {
+                        Box(Modifier.widthIn(max = 640.dp).fillMaxHeight()) {
+                            ResultScreen(s, speaker, onAgain = { leave(Screen.Play(s.game, s.cat)) }, onHome = { leave(null) })
+                        }
                     }
                 }
             }
         }
-        // Rating request: every launch until the parent taps "Rate now"; only on the home tabs, never mid-game.
-        if (screen is Screen.Tabs && !Settings.rated && !ratingDismissedThisLaunch) RatingDialog()
+        // Smart break: when the parent's play time is nearly over, Bulbul suggests a rest once.
+        val limit = Settings.playMinutes
+        if (limit > 0 && !breakShown && seconds >= limit * 60 + Ads.bonusSeconds - 60 && screen !is Screen.Play) {
+            com.amq.bulbulwords.ui.engage.BreakDialog(speaker) { breakShown = true }
+        }
+        // Rating request: every launch until the parent taps "Rate now"; only on the train, never mid-game.
+        if (screen is Screen.Train && !Settings.rated && !ratingDismissedThisLaunch && Engage.gamesPlayed() >= 2) RatingDialog()
         // New-sticker celebration (never interrupts a running game).
         val fresh = Progress.justUnlocked
         if (fresh.isNotEmpty() && screen !is Screen.Play) {
             val ws = fresh.mapNotNull { id -> WordRepo.all.firstOrNull { it.id == id } }
             if (ws.isNotEmpty()) {
-                LaunchedEffect(fresh.size) { Sfx.win(); if (ws.size == 1) speaker.say(ws[0]) else speaker.praise() }
+                LaunchedEffect(fresh.size) { Sounds.playFx(Fx.TADA); if (ws.size == 1) speaker.say(ws[0]) else speaker.praise() }
                 StickerDialog(ws) { Progress.justUnlocked = emptyList() }
             } else Progress.justUnlocked = emptyList()
         }
     }
 }
 
-// ───────────────────────── Tabs ─────────────────────────
+// ───────────────────────── Hubs (inside a wagon) ─────────────────────────
 
 @Composable
-private fun TabsScreen(
-    tab: Int, onTab: (Int) -> Unit, speaker: Speaker,
-    onLearn: (Category) -> Unit, onPlay: (GameDef, Category?) -> Unit,
+private fun HubScreen(
+    id: com.amq.bulbulwords.ui.train.WagonId, speaker: Speaker, onBack: () -> Unit,
+    onLearn: (Category) -> Unit, onPlay: (GameDef, Category?) -> Unit, onDoor: (Int) -> Unit, onAct: (ActDef) -> Unit,
+    onJourney: () -> Unit, onGarage: () -> Unit,
 ) {
-    val tablet = isTablet()
-    if (tablet) {
-        Row(Modifier.fillMaxSize().background(KidBg)) {
-            NavRail(tab, onTab)
-            Box(Modifier.weight(1f).fillMaxHeight()) {
-                when (tab) {
-                    0 -> HomeTab(onLearn, speaker)
-                    1 -> GamesTab(onPlay)
-                    2 -> AlbumTab(speaker)
-                    else -> ParentGate { ParentTablet(speaker) }
-                }
-            }
+    if (id == com.amq.bulbulwords.ui.train.WagonId.HOME) { com.amq.bulbulwords.ui.engage.BulbulHomeScreen(speaker, onBack, onJourney, onGarage, onAct); return }
+    val bg = Brush.verticalGradient(listOf(id.color.copy(alpha = 0.32f), Color(0xFFFFF8EC)))
+    Column(Modifier.fillMaxSize().background(bg)) {
+        TopBar("${id.icon} ${if (Settings.lang == Lang.EN) id.en else id.title}", id.color, onBack) {
+            if (id != com.amq.bulbulwords.ui.train.WagonId.PARENTS) com.amq.bulbulwords.ui.train.SoundToggles(null)
         }
-        return
-    }
-    Column(Modifier.fillMaxSize().background(KidBg)) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            when (tab) {
-                0 -> HomeTab(onLearn, speaker)
-                1 -> GamesTab(onPlay)
-                2 -> AlbumTab(speaker)
-                3 -> ParentGate { ProgressTab() }
-                else -> ParentGate { SettingsTab(speaker) }
-            }
-        }
-        Row(
-            Modifier.fillMaxWidth().background(Color.White).navigationBarsPadding().padding(vertical = 6.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-        ) {
-            listOf("📚" to "تعلّم", "🎮" to "ألعاب", "🌟" to "ملصقاتي", "📊" to "تقدّمي", "⚙️" to "إعدادات").forEachIndexed { i, (e, l) ->
-                val sel = tab == i
-                val sc by animateFloatAsState(if (sel) 1.15f else 1f, spring(Spring.DampingRatioMediumBouncy), label = "t")
-                Column(
-                    Modifier.clip(RoundedCornerShape(16.dp)).clickable { Sfx.tap(); onTab(i) }
-                        .background(if (sel) Color(0xFFFFE08A) else Color.Transparent)
-                        .padding(horizontal = 16.dp, vertical = 6.dp).scale(sc),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(e, fontSize = 26.sp)
-                    Text(l, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ink)
-                }
+            when (id) {
+                com.amq.bulbulwords.ui.train.WagonId.LEARN -> HomeTab(onLearn, speaker)
+                com.amq.bulbulwords.ui.train.WagonId.GAMES -> GamesHub(onPlay)
+                com.amq.bulbulwords.ui.train.WagonId.MUSIC -> MusicHub(onDoor)
+                com.amq.bulbulwords.ui.train.WagonId.DRAW -> PictureMenu(listOf(null to DRAW_ACTS.map { a -> MenuItem(a.emoji, a.title, a.color) { onAct(a) } }))
+                com.amq.bulbulwords.ui.train.WagonId.ALBUM -> AlbumTab(speaker)
+                com.amq.bulbulwords.ui.train.WagonId.PARENTS -> ParentGate { if (isTablet()) ParentTablet(speaker) else ParentArea(speaker) }
+                else -> {}
             }
         }
     }
 }
+
+@Composable
+private fun ParentArea(speaker: Speaker) {
+    var tab by remember { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("📊 التقدّم", "⚙️ الإعدادات").forEachIndexed { i, l ->
+                Text(
+                    l, Modifier.clip(RoundedCornerShape(50)).clickable { tab = i; Sfx.tap() }
+                        .background(if (tab == i) Ink else Color.White).padding(horizontal = 16.dp, vertical = 9.dp),
+                    color = if (tab == i) Color.White else Ink, fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+        Box(Modifier.weight(1f)) { if (tab == 0) ProgressTab() else SettingsTab(speaker) }
+    }
+}
+
+@Composable
+private fun MusicHub(onDoor: (Int) -> Unit) {
+    val doors = listOf(
+        Triple("🎹", "الآلات", Color(0xFF2F80ED)),
+        Triple("🎶", "الأغاني", Color(0xFFF15BB5)),
+        Triple("🔊", "الأصوات", Color(0xFFFF9F1C)),
+    )
+    Column(
+        Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        doors.forEachIndexed { i, (e, t, c) ->
+            MenuCard(MenuItem(e, t, c) { onDoor(i) }, i, height = 170)
+        }
+    }
+}
+
+@Composable
+private fun MusicDoorScreen(door: Int, onBack: () -> Unit, onAct: (ActDef) -> Unit) {
+    val (title, color, list) = when (door) {
+        0 -> Triple("🎹 الآلات", Color(0xFF2F80ED), INSTRUMENTS)
+        1 -> Triple("🎶 الأغاني", Color(0xFFF15BB5), SONG_MODES)
+        else -> Triple("🔊 الأصوات", Color(0xFFFF9F1C), SOUND_BOARDS)
+    }
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(color.copy(alpha = 0.3f), Color(0xFFFFF8EC))))) {
+        TopBar(title, color, onBack)
+        Box(Modifier.weight(1f)) { PictureMenu(listOf(null to list.map { a -> MenuItem(a.emoji, a.title, a.color) { onAct(a) } }), minTile = 130) }
+    }
+}
+
+@Composable
+private fun GamesHub(onPlay: (GameDef, Category?) -> Unit) {
+    var cat by remember { mutableStateOf<Category?>(null) }
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            (listOf<Category?>(null) + Category.values().toList()).forEach { c ->
+                val sel = cat == c
+                Text(
+                    if (c == null) "🌈 الكل" else "${c.emoji} ${c.ar}",
+                    Modifier.clip(RoundedCornerShape(50)).clickable { cat = c; Sfx.tap() }
+                        .background(if (sel) Ink else Color.White).padding(horizontal = 14.dp, vertical = 8.dp),
+                    color = if (sel) Color.White else Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        val ver = Progress.version
+        fun items(l: List<GameDef>) = l.map { g ->
+            val best = if (ver >= 0) Progress.best(g.id) else 0
+            MenuItem(g.emoji, g.title, g.color, badge = if (best > 0) "⭐ $best٪" else "جديد") { onPlay(g, cat) }
+        }
+        PictureMenu(
+            listOf(
+                "🎉 ألعاب المرح" to items(FUN_GAMES),
+                "🎮 ألعاب الكلمات" to items(GAMES),
+                "🔤 ألعاب التعلّم" to items(LEARN_GAMES),
+                "🧩 الألغاز والذكاء" to items(PUZZLE_GAMES),
+            ) + (if (SEASON_GAMES.isNotEmpty()) listOf("🎊 ألعاب الموسم" to items(SEASON_GAMES)) else emptyList()),
+            minTile = 150,
+        )
+    }
+}
+
+// ───────────────────────── Tabs ─────────────────────────
 
 /** Set when "Later" is tapped, so the dialog shows once per app launch rather than on every recomposition. */
 private var ratingDismissedThisLaunch by mutableStateOf(false)
@@ -497,23 +618,52 @@ private fun GamesTab(onPlay: (GameDef, Category?) -> Unit) {
 }
 
 @Composable
-private fun ResultScreen(r: Screen.Result, onAgain: () -> Unit, onHome: () -> Unit) {
-    val stars = if (r.total == 0) 0 else (r.score * 3 / r.total).coerceIn(0, 3)
-    Column(
-        Modifier.fillMaxSize().background(KidBg).statusBarsPadding().navigationBarsPadding().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-    ) {
-        Text(if (stars >= 2) "أحسنت! 🎉" else "حاول مرة أخرى 💪", fontSize = 36.sp, fontWeight = FontWeight.Black, color = Ink)
-        Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            repeat(3) { Text(if (it < stars) "⭐" else "☆", fontSize = 64.sp) }
+private fun ResultScreen(r: Screen.Result, speaker: Speaker, onAgain: () -> Unit, onHome: () -> Unit) {
+    val stars = if (r.total == 0) 3 else (r.score * 3 / r.total).coerceIn(0, 3)
+    val comp = com.amq.bulbulwords.data.COMPANIONS[Settings.companion.coerceIn(0, com.amq.bulbulwords.data.COMPANIONS.lastIndex)]
+    var shown by remember { mutableIntStateOf(0) }
+    var confetti by remember { mutableIntStateOf(0) }
+    var gift by remember { mutableStateOf<com.amq.bulbulwords.data.Reward?>(null) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(400)
+        repeat(stars) { shown++; Sounds.playFx(Fx.STAR); kotlinx.coroutines.delay(380) }
+        if (stars >= 2) { confetti++; Sounds.playFx(Fx.APPLAUSE, 0.5f) }
+        speaker.sayText(comp.cheer, Lang.FUSHA)
+    }
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxSize().background(KidBg).statusBarsPadding().padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                if (comp.emoji == "🐦") com.amq.bulbulwords.ui.motion.Bulbul(150.dp, com.amq.bulbulwords.ui.motion.Mood.HAPPY, Engage.bulbulStage())
+                else Text(comp.emoji, fontSize = 110.sp, modifier = Modifier.hop(shown, 30f).wiggle(true, 8f, 600))
+            }
+            Text(comp.cheer, fontSize = 18.sp, color = Ink.copy(alpha = 0.7f), fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            Text(if (stars >= 2) "أحسنت! 🎉" else "أحسنت المحاولة! 💪", fontSize = 34.sp, fontWeight = FontWeight.Black, color = Ink)
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                repeat(3) { i ->
+                    val on = i < shown
+                    val sc by animateFloatAsState(if (on) 1f else 0.7f, spring(0.35f, Spring.StiffnessLow), label = "st")
+                    Text(if (on) "⭐" else "☆", fontSize = 64.sp, modifier = Modifier.scale(sc))
+                }
+            }
+            if (r.total > 0) Text("${r.score} / ${r.total}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Ink)
+            if (r.double) Text("❓ عربة الغموض: نجوم مضاعفة ×2", fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color(0xFF9B5DE5))
+            Spacer(Modifier.height(16.dp))
+            if (Engage.giftBoxReady()) {
+                Text("🎁", fontSize = 70.sp, modifier = Modifier.wiggle(true, 12f).bouncyClick { Sounds.playFx(Fx.MAGIC); gift = Engage.openGiftBox(); confetti++ })
+                Text("هدية لأنك لعبت 5 ألعاب! المسها", fontSize = 14.sp, color = Ink, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(12.dp))
+            }
+            BigButton("🔁 العب مرة أخرى", r.game.color, onAgain)
+            Spacer(Modifier.height(12.dp))
+            BigButton("🚂 رجوع", Color(0xFF6C757D), onHome)
         }
-        Spacer(Modifier.height(8.dp))
-        Text("${r.score} / ${r.total}", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink)
-        Spacer(Modifier.height(32.dp))
-        BigButton("🔁 العب مرة أخرى", r.game.color, onAgain)
-        Spacer(Modifier.height(12.dp))
-        BigButton("🏠 الرئيسية", Color(0xFF6C757D), onHome)
+        com.amq.bulbulwords.ui.motion.Confetti(confetti)
+        gift?.let { com.amq.bulbulwords.ui.train.RewardDialog(it) { gift = null } }
     }
 }
 
@@ -620,6 +770,10 @@ private fun SettingsTab(speaker: Speaker) {
             LangChips()
         }
         Card2 {
+            Text("🎂 عيد ميلاد الطفل (شهر-يوم، مثل 05-21)", fontWeight = FontWeight.Bold, color = Ink)
+            TextField(Settings.birthday, { v -> Settings.birthday = v.filter { it.isDigit() || it == (45).toChar() }.take(5); Settings.save() }, Modifier.fillMaxWidth(), singleLine = true)
+        }
+        Card2 {
             Text("اسم الطفل", fontWeight = FontWeight.Bold, color = Ink)
             TextField(
                 Settings.childName, { Settings.childName = it; Settings.save() },
@@ -628,7 +782,8 @@ private fun SettingsTab(speaker: Speaker) {
         }
         Card2 {
             ToggleRow("🔊 صوت نطق الكلمات", Settings.voiceOn) { Settings.voiceOn = it; Settings.save() }
-            ToggleRow("🎵 المؤثرات الصوتية", Settings.sfxOn) { Settings.sfxOn = it; Settings.save() }
+            ToggleRow("🔔 المؤثرات الصوتية", Settings.sfxOn) { Settings.sfxOn = it; Settings.save() }
+            ToggleRow("🎵 موسيقى الخلفية", Settings.musicOn) { Settings.musicOn = it; Settings.save(); if (!it) Music.stop() }
             ToggleRow("🔤 إظهار الكلمات مكتوبة", Settings.showText) { Settings.showText = it; Settings.save() }
             ToggleRow("🌙 الوضع الهادئ (بدون أصوات الخطأ)", Settings.calm) { Settings.calm = it; Settings.save() }
         }

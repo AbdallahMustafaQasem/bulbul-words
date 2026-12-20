@@ -13,6 +13,11 @@ object Settings {
     var lang by mutableStateOf(Lang.FUSHA)
     var voiceOn by mutableStateOf(true)
     var sfxOn by mutableStateOf(true)
+    var musicOn by mutableStateOf(true)
+    /** Companion character chosen by the child (index into Companions). */
+    var companion by mutableStateOf(0)
+    /** Child birthday as MM-dd, or empty. */
+    var birthday by mutableStateOf("")
     var showText by mutableStateOf(true)
     var speechRate by mutableStateOf(0.8f)
     var childName by mutableStateOf("")
@@ -28,6 +33,9 @@ object Settings {
         lang = Lang.values().firstOrNull { it.name == p.getString("lang", "") } ?: Lang.FUSHA
         voiceOn = p.getBoolean("voice", true)
         sfxOn = p.getBoolean("sfx", true)
+        musicOn = p.getBoolean("music", true)
+        companion = p.getInt("companion", 0)
+        birthday = p.getString("bday", "") ?: ""
         showText = p.getBoolean("showText", true)
         speechRate = p.getFloat("rate", 0.8f)
         childName = p.getString("name", "") ?: ""
@@ -38,7 +46,7 @@ object Settings {
     }
 
     fun save() = p.edit()
-        .putString("lang", lang.name).putBoolean("voice", voiceOn).putBoolean("sfx", sfxOn)
+        .putString("lang", lang.name).putBoolean("voice", voiceOn).putBoolean("sfx", sfxOn).putBoolean("music", musicOn).putInt("companion", companion).putString("bday", birthday)
         .putBoolean("showText", showText).putFloat("rate", speechRate).putString("name", childName).putBoolean("calm", calm).putInt("goal", dailyGoal).putInt("playMin", playMinutes).putBoolean("rated", rated)
         .apply()
 }
