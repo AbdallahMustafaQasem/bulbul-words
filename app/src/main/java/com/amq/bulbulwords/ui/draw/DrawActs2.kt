@@ -259,9 +259,9 @@ fun DotsAct(ctx: ActCtx) {
                 }
             }
             Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                RoundBtn("⬅️", enabled = idx < DOT_PICS.size - 1) { idx++ }
-                RoundBtn("🔄") { next = 1 }
                 RoundBtn("➡️", enabled = idx > 0) { idx-- }
+                RoundBtn("🔄") { next = 0 }
+                RoundBtn("⬅️", enabled = idx < DOT_PICS.size - 1) { idx++ }
             }
         }
         Confetti(party)

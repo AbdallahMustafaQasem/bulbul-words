@@ -116,7 +116,7 @@ fun funGames(): List<GameDef> = listOf(
 // 1 ── Whack-a-mole
 @Composable
 private fun MoleGame(host: GameHost) = Rounds(host, "اضرب الخلد 🔨") { r ->
-    val words = remember { host.emojiPool().shuffled().take(4) }
+    val words = remember { wordsOf(Category.ANIMALS).shuffled().take(4) }
     val target = words[0]
     val up = remember { mutableStateListOf(-1, -1, -1, -1, -1, -1) }
     var hit by remember { mutableIntStateOf(-1) }
@@ -169,8 +169,7 @@ private fun BubbleWrapGame(host: GameHost) {
                         val i = row * 4 + c
                         val p = i in popped
                         Box(
-                            Modifier.size(78.dp).clip(CircleShape).background(if (p) Color.White.copy(alpha = 0.5f) else Brush.radialGradient(listOf(Color.White, Color(0xFF90E0EF), Color(0xFF48CAE4))).let { Color.Transparent })
-                                .background(if (p) Color(0x22FFFFFF) else Color(0xAA90E0EF))
+                            Modifier.size(78.dp).clip(CircleShape).background(if (p) Brush.radialGradient(listOf(Color(0x33FFFFFF), Color(0x22FFFFFF))) else Brush.radialGradient(listOf(Color.White, Color(0xFF9EE7F5), Color(0xFF48CAE4)), center = Offset(60f, 60f)))
                                 .bouncyClick(enabled = !p, sound = false) {
                                     popped.add(i); Sounds.playFx(Fx.POP); host.say(words[i]); host.touched = true
                                     if (popped.size == 20) host.finish(GameHost.ROUNDS, GameHost.ROUNDS)
@@ -212,12 +211,16 @@ private fun FireworksGame(host: GameHost) = Rounds(host, "الألعاب الن�
         val pos = remember { options.indices.shuffled() }
         options.forEachIndexed { i, nc ->
             val x = w * (0.12f + pos[i] * (0.76f / options.size.coerceAtLeast(1)))
-            Text("⭐", fontSize = 64.sp, color = nc.color, modifier = Modifier.offset(x = x, y = h * (0.2f + 0.25f * (i % 2))).floating(10f, 1300 + i * 200)
-                .graphicsLayer { }.bouncyClick(sound = false) {
-                    Sounds.playFx(Fx.ROCKET, 0.5f)
-                    if (i == 0) { Sounds.playFx(Fx.CHEER, 0.5f); r.win(null) } else r.miss()
-                }, style = androidx.compose.ui.text.TextStyle(color = nc.color, shadow = androidx.compose.ui.graphics.Shadow(nc.color, Offset.Zero, 30f)))
-            Box(Modifier.offset(x = x + 14.dp, y = h * (0.2f + 0.25f * (i % 2)) + 14.dp).size(36.dp).clip(CircleShape).background(nc.color).graphicsLayer { alpha = 0.9f })
+            Canvas(Modifier.offset(x = x, y = h * (0.2f + 0.25f * (i % 2))).size(90.dp).floating(10f, 1300 + i * 200).bouncyClick(sound = false) {
+                Sounds.playFx(Fx.ROCKET, 0.5f)
+                if (i == 0) { Sounds.playFx(Fx.CHEER, 0.5f); r.win(null) } else r.miss()
+            }) {
+                val c = center; val R = size.minDimension * 0.48f
+                val star = Path().apply { for (k in 0 until 10) { val a = -Math.PI / 2 + k * Math.PI / 5; val rr = if (k % 2 == 0) R else R * 0.45f; val px = c.x + (cos(a) * rr).toFloat(); val py = c.y + (sin(a) * rr).toFloat(); if (k == 0) moveTo(px, py) else lineTo(px, py) }; close() }
+                drawCircle(Brush.radialGradient(listOf(nc.color.copy(alpha = 0.6f), Color.Transparent), c, R * 1.1f), R * 1.1f, c)
+                drawPath(star, nc.color)
+                drawPath(star, Color.White.copy(alpha = 0.7f), style = Stroke(4f))
+            }
         }
     }
 }

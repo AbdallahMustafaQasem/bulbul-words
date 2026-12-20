@@ -160,6 +160,9 @@ private fun AppContent(speaker: Speaker) {
         return
     }
 
+    var intro by remember { mutableStateOf(true) }
+    if (intro) { com.amq.bulbulwords.ui.intro.IntroSplash { intro = false }; return }
+
     Box(Modifier.fillMaxSize()) {
         androidx.compose.animation.AnimatedContent(
             targetState = screen,

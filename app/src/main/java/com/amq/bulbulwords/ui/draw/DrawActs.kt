@@ -201,7 +201,7 @@ private fun TraceScreen(ctx: ActCtx, items: List<TraceItem>, index: Int, onIndex
     ActFrame(ActCtx(ctx.speaker, ctx.accent, onBack), "تتبّع: ${item.label}") {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(14.dp).clip(RoundedCornerShape(50)).background(Color.White)) {
-                val p by animateFloatAsState(progress / 0.8f, label = "p")
+                val p by animateFloatAsState(progress / 0.88f, label = "p")
                 Box(Modifier.fillMaxWidth(p.coerceIn(0f, 1f)).height(14.dp).background(ctx.accent))
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
@@ -209,13 +209,13 @@ private fun TraceScreen(ctx: ActCtx, items: List<TraceItem>, index: Int, onIndex
                 Canvas(Modifier.size(side).clip(RoundedCornerShape(30.dp)).background(Color.White).pointerInput(index) {
                     val s = size.width.toFloat()
                     fun mark(p: Offset) {
-                        val cs = s / n; val rad = s * 0.075f
+                        val cs = s / n; val rad = s * 0.055f
                         val x0 = ((p.x - rad) / cs).toInt().coerceAtLeast(0); val x1 = ((p.x + rad) / cs).toInt().coerceAtMost(n - 1)
                         val y0 = ((p.y - rad) / cs).toInt().coerceAtLeast(0); val y1 = ((p.y + rad) / cs).toInt().coerceAtMost(n - 1)
                         for (y in y0..y1) for (x in x0..x1) if (hypot((x + 0.5f) * cs - p.x, (y + 0.5f) * cs - p.y) < rad) { val k = y * n + x; if (k in cellSet(cells)) covered[k] = true }
                     }
                     detectDragGestures(onDragStart = { strokes.add(mutableListOf(it)); mark(it) }, onDragEnd = {
-                        if (!done && covered.size >= cells.size * 0.8f) { done = true; party++; Sounds.playFx(Fx.TADA); ctx.speaker.sayText(item.say, item.lang); com.amq.bulbulwords.data.Progress.addStars(1) }
+                        if (!done && covered.size >= cells.size * 0.88f) { done = true; party++; Sounds.playFx(Fx.TADA); ctx.speaker.sayText(item.say, item.lang); com.amq.bulbulwords.data.Progress.addStars(1) }
                     }) { c, _ ->
                         c.consume(); strokes.lastOrNull()?.add(c.position); mark(c.position); tick++
                         if (tick % 10 == 0) Sounds.playFx(Fx.SHAKER, 0.12f)
@@ -238,10 +238,10 @@ private fun TraceScreen(ctx: ActCtx, items: List<TraceItem>, index: Int, onIndex
             }
             ColorRow(color) { color = it }
             Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                RoundBtn("⬅️", enabled = index < items.size - 1) { onIndex(index + 1) }
-                RoundBtn("🔄") { strokes.clear(); covered.clear(); done = false }
-                RoundBtn("🔊") { ctx.speaker.sayText(item.say, item.lang) }
                 RoundBtn("➡️", enabled = index > 0) { onIndex(index - 1) }
+                RoundBtn("🔊") { ctx.speaker.sayText(item.say, item.lang) }
+                RoundBtn("🔄") { strokes.clear(); covered.clear(); done = false }
+                RoundBtn("⬅️", enabled = index < items.size - 1) { onIndex(index + 1) }
             }
         }
         Confetti(party)
