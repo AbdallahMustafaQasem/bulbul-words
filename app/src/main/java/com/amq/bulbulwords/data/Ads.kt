@@ -32,8 +32,8 @@ import com.google.android.gms.ads.rewardedinterstitial.RewardedInterstitialAdLoa
  * - Every request is tagged child-directed and under the age of consent, so only non-personalised,
  *   Families-eligible demand is served and no advertising ID is used.
  * - Maximum ad content rating is G.
- * - Ads never appear during a game or on the learning screens; only after a finished game (with a long
- *   cooldown), in the password-protected parent area, or on return to the app after a long break.
+ * - An adaptive banner sits under every screen; full-screen ads appear only after a finished game (with a
+ *   cooldown), when a parent opts in, or on return to the app after a break.
  * - Debug builds use Google's sample ad units so the developer never clicks real ads.
  */
 object Ads {
@@ -51,9 +51,9 @@ object Ads {
     private const val TEST_NATIVE = "ca-app-pub-3940256099942544/2247696110"
     private const val TEST_OPEN = "ca-app-pub-3940256099942544/9257395921"
 
-    private const val INTERSTITIAL_COOLDOWN_MS = 4 * 60_000L
-    private const val OPEN_AD_MIN_BACKGROUND_MS = 30 * 60_000L
-    private const val OPEN_AD_COOLDOWN_MS = 10 * 60_000L
+    private const val INTERSTITIAL_COOLDOWN_MS = 60_000L
+    private const val OPEN_AD_MIN_BACKGROUND_MS = 60_000L
+    private const val OPEN_AD_COOLDOWN_MS = 3 * 60_000L
 
     private var debug = false
     private var started = false
@@ -124,7 +124,7 @@ object Ads {
     }
 
     private fun cooledDown() = System.currentTimeMillis() - lastFullScreenAt >= INTERSTITIAL_COOLDOWN_MS &&
-        System.currentTimeMillis() - sessionStart >= 2 * 60_000L
+        System.currentTimeMillis() - sessionStart >= 30_000L
 
     /** Shows an interstitial at a natural break (after a game) if one is ready and the cooldown has passed. */
     fun maybeShowInterstitial(activity: Activity) {

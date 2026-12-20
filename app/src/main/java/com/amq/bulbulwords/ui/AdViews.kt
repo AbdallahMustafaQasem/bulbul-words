@@ -22,7 +22,7 @@ import com.google.android.gms.ads.nativead.MediaView
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
 
-/** Adaptive banner. Only placed inside the password-protected parent area. */
+/** Adaptive banner, shown under every screen. */
 @Composable
 fun BannerAd(modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
@@ -52,7 +52,7 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
             val icon = ImageView(c).apply { layoutParams = LinearLayout.LayoutParams((40 * dp).toInt(), (40 * dp).toInt()) }
             val media = MediaView(c).apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (150 * dp).toInt()) }
             val cta = Button(c)
-            val badge = TextView(c).apply { text = "Ad"; textSize = 11f; setTextColor(0xFFFFFFFF.toInt()); setBackgroundColor(0xFFFFB703.toInt()); setPadding(8, 2, 8, 2) }
+            val badge = TextView(c).apply { text = "إعلان"; textSize = 11f; setTextColor(0xFFFFFFFF.toInt()); setBackgroundColor(0xFFFFB703.toInt()); setPadding(8, 2, 8, 2) }
             val top = LinearLayout(c).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                 addView(icon); addView(headline, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = pad / 2; marginEnd = pad / 2 }); addView(badge)

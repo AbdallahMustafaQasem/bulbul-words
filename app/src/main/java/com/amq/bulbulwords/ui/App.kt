@@ -20,6 +20,9 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -84,8 +87,28 @@ private sealed interface Screen {
     data class Result(val game: GameDef, val cat: Category?, val score: Int, val total: Int) : Screen
 }
 
+/**
+ * Every screen sits above one shared adaptive banner. The banner lives in its own labelled strip, set apart from
+ * the app's buttons by a divider and a gap, so a child reaching for a tab or answer button cannot hit it by mistake
+ * (AdMob accidental-click and Families policies).
+ */
 @Composable
 fun App(speaker: Speaker) {
+    Column(Modifier.fillMaxSize().background(AdStripBg)) {
+        Box(Modifier.weight(1f).fillMaxWidth().consumeWindowInsets(WindowInsets.navigationBars)) { AppContent(speaker) }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x22000000)))
+        Text(
+            "إعلان", Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp),
+            color = Ink.copy(alpha = 0.45f), fontSize = 10.sp, textAlign = TextAlign.Center,
+        )
+        BannerAd(Modifier.navigationBarsPadding())
+    }
+}
+
+private val AdStripBg = Color(0xFFF1F1F4)
+
+@Composable
+private fun AppContent(speaker: Speaker) {
     var screen by remember { mutableStateOf<Screen>(Screen.Tabs) }
     var tab by remember { mutableIntStateOf(0) }
     var seconds by remember { mutableIntStateOf(0) }
@@ -144,10 +167,12 @@ fun App(speaker: Speaker) {
             }
             is Screen.Result -> {
                 val resCtx = androidx.compose.ui.platform.LocalContext.current
-                LaunchedEffect(s) { resCtx.findActivity()?.let { Ads.maybeShowInterstitial(it) } }
+                // The interstitial opens only after a deliberate tap on "again"/"home" (a screen transition), never the
+                // moment the result appears, when the child may still be tapping the last answer.
+                val leave = { next: Screen -> screen = next; resCtx.findActivity()?.let { Ads.maybeShowInterstitial(it) }; Unit }
                 Box(Modifier.fillMaxSize().background(KidBg), contentAlignment = Alignment.TopCenter) {
                     Box(Modifier.widthIn(max = 640.dp).fillMaxHeight()) {
-                        ResultScreen(s, onAgain = { screen = Screen.Play(s.game, s.cat) }, onHome = { screen = Screen.Tabs })
+                        ResultScreen(s, onAgain = { leave(Screen.Play(s.game, s.cat)) }, onHome = { leave(Screen.Tabs) })
                     }
                 }
             }
@@ -182,7 +207,7 @@ private fun TabsScreen(
                     0 -> HomeTab(onLearn, speaker)
                     1 -> GamesTab(onPlay)
                     2 -> AlbumTab(speaker)
-                    else -> ParentGate { WithBanner { ParentTablet(speaker) } }
+                    else -> ParentGate { ParentTablet(speaker) }
                 }
             }
         }
@@ -194,8 +219,8 @@ private fun TabsScreen(
                 0 -> HomeTab(onLearn, speaker)
                 1 -> GamesTab(onPlay)
                 2 -> AlbumTab(speaker)
-                3 -> ParentGate { WithBanner { ProgressTab() } }
-                else -> ParentGate { WithBanner { SettingsTab(speaker) } }
+                3 -> ParentGate { ProgressTab() }
+                else -> ParentGate { SettingsTab(speaker) }
             }
         }
         Row(
@@ -261,15 +286,6 @@ private fun RatingDialog() {
                 color = Ink.copy(alpha = 0.65f), fontSize = 15.sp, fontWeight = FontWeight.Bold,
             )
         }
-    }
-}
-
-/** Parent-area content with an adaptive banner underneath. Banners never appear on child screens. */
-@Composable
-private fun WithBanner(content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f).fillMaxWidth()) { content() }
-        BannerAd()
     }
 }
 
@@ -655,7 +671,7 @@ private fun SettingsTab(speaker: Speaker) {
                 valueRange = 0.4f..1.2f, onValueChangeFinished = { Settings.save(); speaker.sayText(WordRepo.all.first().text(Settings.lang)) },
             )
         }
-        NativeAdCard()
+        NativeAdCard(Modifier.padding(top = 16.dp))
     }
 }
 
