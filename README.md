@@ -6,6 +6,9 @@ An Arabic and English early vocabulary app for toddlers, built for Android with 
 - Bilingual early vocabulary learning (Arabic and English)
 - Simple, child-friendly Jetpack Compose UI
 
+## Roadmap
+The full development plan (train home screen, child schedule, music, new games, animations) is in [ROADMAP.md](ROADMAP.md).
+
 ## Build
 - Requirements: JDK 17+ and Android Studio (or just the Android SDK)
 - Debug build: `./gradlew assembleDebug`
