@@ -82,6 +82,11 @@ object Tips {
             "Name actions as they happen during the day: 'We are eating.'",
             "Take turns acting while the other guesses, and praise every try."
         )
+        Category.TOYS -> listOf(
+            "Name each toy as you play with it, and make its sound together.",
+            "Ask your child to hand you a toy by name: Give me the ball.",
+            "Tidy up together while naming each toy."
+        )
         Category.FEELINGS -> listOf(
             "Name your own feelings out loud: 'I am happy.' Children learn by watching.",
             "Use a mirror to make happy and sad faces together.",
@@ -159,6 +164,11 @@ object Tips {
             "مثّلا كل فعل معًا، مثل يقفز أو ينام، وأنت تقوله.",
             "سمِّ الأفعال وقت حدوثها خلال اليوم: نحن نأكل.",
             "تبادلا التمثيل والتخمين، وامدح كل محاولة."
+        )
+        Category.TOYS -> listOf(
+            "سمِّ كل لعبة وأنتما تلعبان بها، وقلّدا صوتها معًا.",
+            "اطلب من طفلك أن يناولك لعبة باسمها: أعطني الكرة.",
+            "رتّبا الألعاب معًا وسمّيا كل واحدة."
         )
         Category.FEELINGS -> listOf(
             "سمِّ مشاعرك بصوت عالٍ: أنا سعيد. الطفل يتعلم بالمشاهدة.",

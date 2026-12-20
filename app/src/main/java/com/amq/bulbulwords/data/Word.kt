@@ -20,6 +20,7 @@ enum class Category(val id: String, val ar: String, val en: String, val emoji: S
     FAMILY("family", "العائلة", "Family", "👨‍👩‍👧", Color(0xFFEF476F)),
     PLACES("places", "الأماكن", "Places", "🏫", Color(0xFF118AB2)),
     ACTIONS("actions", "الأفعال", "Actions", "🏃", Color(0xFF06D6A0)),
+    TOYS("toys", "الألعاب", "Toys", "🧸", Color(0xFFFF7B54)),
     FEELINGS("feelings", "المشاعر", "Feelings", "😊", Color(0xFFF4A300)),
     NUMBERS("numbers", "الأرقام", "Numbers", "🔢", Color(0xFF7B2CBF)),
     LETTERS("letters", "الحروف", "Letters", "🔤", Color(0xFFFB8500)),
@@ -47,7 +48,7 @@ object WordRepo {
     private val common by lazy {
         WORDS_FRUITS + WORDS_VEGETABLES + WORDS_FOOD + WORDS_CLOTHES + WORDS_ANIMALS +
             WORDS_BIRDS + WORDS_BODY + WORDS_HOME + WORDS_HOME_EXTRA + WORDS_TRANSPORT +
-            WORDS_FAMILY + WORDS_PLACES + WORDS_ACTIONS + WORDS_FEELINGS
+            WORDS_FAMILY + WORDS_PLACES + WORDS_ACTIONS + WORDS_FEELINGS + WORDS_TOYS
     }
     private val arabicSet by lazy { common + WORDS_NUMBERS + WORDS_LETTERS }
     private val englishSet by lazy { common + WORDS_NUMBERS_EN + WORDS_LETTERS_EN }
