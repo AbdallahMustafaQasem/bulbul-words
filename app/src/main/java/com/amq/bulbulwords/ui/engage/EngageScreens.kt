@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,7 +33,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
+import com.amq.bulbulwords.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -166,7 +167,7 @@ fun BulbulHomeScreen(speaker: Speaker, onBack: () -> Unit, onJourney: () -> Unit
                 val size = maxWidth * 0.42f
                 Box(
                     Modifier.offset(x = maxWidth * 0.29f, y = maxHeight * 0.36f)
-                        .offset { IntOffset(fly.value.x.roundToInt(), fly.value.y.roundToInt()) }
+                        .absoluteOffset { IntOffset(fly.value.x.roundToInt(), fly.value.y.roundToInt()) }
                         .size(size)
                         .pointerInput(Unit) {
                             detectTapGestures(

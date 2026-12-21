@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
+import com.amq.bulbulwords.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -44,13 +44,13 @@ import kotlinx.coroutines.launch
 /** A short train intro shown once per launch. Tap to skip. */
 @Composable
 fun IntroSplash(onDone: () -> Unit) {
-    val x = remember { Animatable(1.05f) }
+    val x = remember { Animatable(if (com.amq.bulbulwords.data.I18n.english) -0.75f else 1.05f) }
     val clock = rememberClock()
     LaunchedEffect(Unit) {
         if (Settings.calm) { delay(600); onDone(); return@LaunchedEffect }
         Sounds.playFx(Fx.TOOT, 0.7f)
         launch { delay(400); Sounds.playFx(Fx.CHUGGA, 0.5f) }
-        x.animateTo(-0.75f, tween(2300, easing = LinearEasing))
+        x.animateTo(if (com.amq.bulbulwords.data.I18n.english) 1.05f else -0.75f, tween(2300, easing = LinearEasing))
         onDone()
     }
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF6EC6FF), Color(0xFFBDE7FF), Color(0xFFFFF3D6)))).bouncyClick(sound = false) { onDone() }) {
@@ -64,7 +64,7 @@ fun IntroSplash(onDone: () -> Unit) {
         }
         BoxWithConstraints(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(bottom = 90.dp)) {
             Box(Modifier.fillMaxWidth().height(10.dp).align(Alignment.BottomCenter).background(Color(0xFF8D6E63)))
-            // Enters from the right and leaves on the left (right-to-left, like Arabic).
+            // Enters from the right and leaves on the left (right-to-left, like Arabic); the other way in English.
             Box(Modifier.align(androidx.compose.ui.AbsoluteAlignment.BottomLeft).graphicsLayer { translationX = x.value * constraints.maxWidth }) {
                 Locomotive(150.dp, clock, Seasons.current(), {}, Mood.HAPPY)
             }

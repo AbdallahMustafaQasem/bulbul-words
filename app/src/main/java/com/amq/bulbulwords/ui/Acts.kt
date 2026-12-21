@@ -21,7 +21,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import com.amq.bulbulwords.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,16 +57,17 @@ fun ActFrame(
     title: String,
     bg: Brush = Brush.verticalGradient(listOf(ctx.accent.copy(alpha = 0.28f), Color(0xFFFFF8EC))),
     actions: @Composable RowScope.() -> Unit = {},
+    titleColor: Color = Ink,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Column(Modifier.fillMaxSize().background(bg)) {
-        TopBar(title, ctx.accent, ctx.onBack, actions)
+        TopBar(title, ctx.accent, ctx.onBack, titleColor, actions)
         Box(Modifier.weight(1f).fillMaxWidth(), content = content)
     }
 }
 
 @Composable
-fun TopBar(title: String, accent: Color, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
+fun TopBar(title: String, accent: Color, onBack: () -> Unit, titleColor: Color = Ink, actions: @Composable RowScope.() -> Unit = {}) {
     Row(
         Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -76,7 +77,7 @@ fun TopBar(title: String, accent: Color, onBack: () -> Unit, actions: @Composabl
             contentAlignment = Alignment.Center,
         ) { Text("➜", fontSize = 26.sp, color = Color.White, fontWeight = FontWeight.Black) }
         Spacer(Modifier.width(10.dp))
-        Text(title, Modifier.weight(1f), fontSize = 24.sp, fontWeight = FontWeight.Black, color = Ink, maxLines = 1)
+        Text(title, Modifier.weight(1f), fontSize = 24.sp, fontWeight = FontWeight.Black, color = titleColor, maxLines = 1)
         actions()
     }
 }

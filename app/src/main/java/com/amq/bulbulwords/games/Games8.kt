@@ -27,7 +27,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
+import com.amq.bulbulwords.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -258,7 +258,7 @@ private val G8CardColors = listOf(
 private fun g8Core(i: Int) = if (Settings.lang == Lang.EN) G8CoreEn[i] else G8CoreAr[i]
 private fun g8WordText(w: Word) = w.text(Settings.lang)
 private fun g8Compose(core: Int?, w: Word?): String =
-    listOfNotNull(core?.let { g8Core(it) }, w?.let { if (Settings.lang != Lang.EN && (core == 1 || core == 2)) arDef(g8WordText(it)) else g8WordText(it) }).joinToString(" ")
+    listOfNotNull(core?.let { g8Core(it) }, w?.let { if (Settings.lang != Lang.EN && (core == 1 || core == 2)) arDef(g8WordText(it)) else if (Settings.lang == Lang.EN) (if (core == 2) "the " else "") + g8WordText(it).inSentence() else g8WordText(it) }).joinToString(" ")
 
 private fun g8PlainPool(): List<Word> =
     (WordRepo.of(Category.FOOD) + WordRepo.of(Category.FRUITS) + WordRepo.of(Category.ANIMALS).filter { it.id in setOf("an_cat", "an_dog", "an_cow", "an_horse", "an_sheep", "an_elephant", "an_monkey", "an_bear", "an_panda", "an_rabbit", "an_giraffe", "an_duck", "an_pig") })

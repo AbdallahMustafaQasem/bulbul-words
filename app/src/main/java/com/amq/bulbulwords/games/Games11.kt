@@ -23,7 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import com.amq.bulbulwords.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -170,9 +170,9 @@ fun FindGame(host: GameHost) {
 
     val name = target.text(Settings.lang)
     val prompt = if (findAll) {
-        if (Settings.lang == Lang.EN) "Find all 3 copies of: $name" else "ابحث عن ٣ نسخ من: ${arDef(name)}"
+        if (Settings.lang == Lang.EN) "Find all 3 copies of: ${name.inSentence()}" else "ابحث عن ٣ نسخ من: ${arDef(name)}"
     } else {
-        if (Settings.lang == Lang.EN) "Find $name" else "ابحث عن ${arDef(name)}"
+        if (Settings.lang == Lang.EN) "Find the ${name.inSentence()}" else "ابحث عن ${arDef(name)}"
     }
 
     LaunchedEffect(round, speakTick) {

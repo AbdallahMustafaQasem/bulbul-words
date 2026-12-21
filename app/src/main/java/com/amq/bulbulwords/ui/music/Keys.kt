@@ -5,7 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
+import com.amq.bulbulwords.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,11 +43,12 @@ val KeyColors = listOf(
 object NoteNames {
     var mode by mutableStateOf(0) // 0 = دو ري مي, 1 = C D E, 2 = none
     private val solfege = listOf("دو", "ري", "مي", "فا", "صول", "لا", "سي")
+    private val solfegeEn = listOf("Do", "Re", "Mi", "Fa", "Sol", "La", "Si")
     private val letters = listOf("C", "D", "E", "F", "G", "A", "B")
     fun of(midi: Int): String {
         val idx = listOf(0, 2, 4, 5, 7, 9, 11).indexOf(((midi % 12) + 12) % 12)
         if (idx < 0 || mode == 2) return ""
-        return if (mode == 0) solfege[idx] else letters[idx]
+        return if (mode == 0) (if (com.amq.bulbulwords.data.I18n.english) solfegeEn else solfege)[idx] else letters[idx]
     }
 }
 
@@ -56,14 +57,16 @@ fun NoteNameToggle() {
     Box(
         Modifier.size(46.dp).clip(CircleShape).background(Color.White).bouncyClick { NoteNames.mode = (NoteNames.mode + 1) % 3 },
         contentAlignment = Alignment.Center,
-    ) { Text(listOf("دو", "C", "∅")[NoteNames.mode], fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color(0xFF3B2F63)) }
+    ) { Text(listOf(if (com.amq.bulbulwords.data.I18n.english) "Do" else "دو", "C", "∅")[NoteNames.mode], fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color(0xFF3B2F63)) }
 }
 
 /** Measures emoji/labels once and reuses them while drawing. */
 class TextCache(private val m: TextMeasurer) {
     private val map = HashMap<String, TextLayoutResult>()
-    fun get(s: String, size: Int, color: Color = Color.Unspecified, bold: Boolean = false): TextLayoutResult =
-        map.getOrPut("$s|$size|${color.value}|$bold") { m.measure(s, TextStyle(fontSize = size.sp, color = color, fontWeight = if (bold) FontWeight.Black else null)) }
+    fun get(text: String, size: Int, color: Color = Color.Unspecified, bold: Boolean = false): TextLayoutResult {
+        val s = com.amq.bulbulwords.data.I18n.tr(text)
+        return map.getOrPut("$s|$size|${color.value}|$bold") { m.measure(s, TextStyle(fontSize = size.sp, color = color, fontWeight = if (bold) FontWeight.Black else null)) }
+    }
 }
 
 fun DrawScope.drawCentered(l: TextLayoutResult, c: Offset) = drawText(l, topLeft = Offset(c.x - l.size.width / 2f, c.y - l.size.height / 2f))

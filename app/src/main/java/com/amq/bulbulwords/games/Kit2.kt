@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import com.amq.bulbulwords.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -93,9 +93,14 @@ fun Prompt(host: GameHost, text: String, emoji: String? = null, say: String = te
 }
 
 /** Words with real emoji (no hand-drawn pictures) from the host pool, falling back to all words. */
-fun GameHost.emojiPool(): List<Word> = pool.filter { !it.emoji.startsWith("draw:") && !it.emoji.startsWith("txt:") }.ifEmpty { WordRepo.of(null).filter { !it.emoji.startsWith("draw:") } }
+/** Words with an emoji picture. In a mixed game only things that can follow "the": no actions or feelings. */
+fun GameHost.emojiPool(): List<Word> = pool
+    .let { p -> p.filter { it.cat != Category.ACTIONS && it.cat != Category.FEELINGS }.ifEmpty { p } }
+    .filter { !it.emoji.startsWith("draw:") && !it.emoji.startsWith("txt:") }.ifEmpty { WordRepo.of(null).filter { !it.emoji.startsWith("draw:") } }
 fun GameHost.say(text: String) = speaker.sayText(text, Lang.FUSHA)
 fun wordsOf(vararg c: Category) = c.flatMap { WordRepo.of(it) }.filter { !it.emoji.startsWith("draw:") }
+/** An English word inside a sentence: "Give me the orange". Keeps TV and French fries. */
+fun String.inSentence() = if (length > 1 && !this[1].isUpperCase() && !startsWith("French")) replaceFirstChar { it.lowercaseChar() } else this
 fun Word.label() = text(Settings.lang)
 
 /** Arabic colour names used across games. */
@@ -114,6 +119,12 @@ class DropZones {
 }
 
 fun Modifier.dropZone(zones: DropZones, id: Int): Modifier = this.onGloballyPositioned { zones.rects[id] = it.boundsInRoot() }
+
+/** Play areas that mix touch positions with placed items: x always grows to the right, in both languages. */
+@Composable
+fun LtrField(content: @Composable () -> Unit) = androidx.compose.runtime.CompositionLocalProvider(
+    androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr, content = content,
+)
 
 /** Three or four big picture choices in a row/grid. */
 @Composable

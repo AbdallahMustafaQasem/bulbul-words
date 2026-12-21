@@ -26,10 +26,12 @@ class MainActivity : ComponentActivity() {
         Progress.init(applicationContext)
         com.amq.bulbulwords.data.Engage.init(applicationContext)
         com.amq.bulbulwords.data.ParentLock.init(applicationContext)
+        com.amq.bulbulwords.data.I18n.init(applicationContext)
         speaker = Speaker(applicationContext)
         com.amq.bulbulwords.data.Ads.init(applicationContext)
         setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { App(speaker) }
+            val dir = if (com.amq.bulbulwords.data.I18n.english) LayoutDirection.Ltr else LayoutDirection.Rtl
+            CompositionLocalProvider(LocalLayoutDirection provides dir) { App(speaker) }
         }
     }
 

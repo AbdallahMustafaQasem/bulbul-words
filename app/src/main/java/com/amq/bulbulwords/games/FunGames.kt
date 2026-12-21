@@ -20,13 +20,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import com.amq.bulbulwords.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -381,7 +382,7 @@ fun DraggableItem(modifier: Modifier = Modifier, onDrop: (Offset) -> Boolean, co
     Box(
         modifier
             .androidx_onPos { origin = it }
-            .offset { IntOffset(off.value.x.roundToInt(), off.value.y.roundToInt()) }
+            .absoluteOffset { IntOffset(off.value.x.roundToInt(), off.value.y.roundToInt()) }
             .graphicsLayer { val s = if (off.value != Offset.Zero) 1.15f else 1f; scaleX = s; scaleY = s }
             .pointerInput(Unit) {
                 var last = Offset.Zero

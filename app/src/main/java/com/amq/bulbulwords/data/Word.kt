@@ -53,6 +53,9 @@ object WordRepo {
     private val arabicSet by lazy { common + WORDS_NUMBERS + WORDS_LETTERS }
     private val englishSet by lazy { common + WORDS_NUMBERS_EN + WORDS_LETTERS_EN }
 
+    /** Every Arabic word with its English, for [I18n]. */
+    val everything: List<Word> get() = arabicSet
+
     /** All words for the currently selected language (letters/numbers differ per language). */
     val all: List<Word> get() = if (Settings.lang == Lang.EN) englishSet else arabicSet
 

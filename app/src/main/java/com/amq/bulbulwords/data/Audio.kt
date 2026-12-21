@@ -34,8 +34,13 @@ class Speaker(context: Context) {
         Lang.EN -> Locale.US
     }
 
-    /** Speak arbitrary [text] with the voice for [lang]. */
-    fun sayText(text: String, lang: Lang = Settings.lang, queue: Boolean = false, slow: Boolean = false) {
+    /** Speak arbitrary [text] with the voice for [lang]. [translate] false keeps Arabic (letter names) in English mode. */
+    fun sayText(text: String, lang: Lang = Settings.lang, queue: Boolean = false, slow: Boolean = false, translate: Boolean = true) {
+        if (translate && lang == Lang.FUSHA && I18n.english) {
+            // Arabic text while the app is in English: say the English version.
+            val en = I18n.tr(text)
+            if (!I18n.hasArabic(en)) { sayText(en, Lang.EN, queue, slow); return }
+        }
         if (!Settings.voiceOn || !Synth.foreground) return
         // A recording in assets/voice wins over the robot voice (see VoiceBank / voice/VOICES.csv).
         val rec = VoiceBank.plan(text, lang)

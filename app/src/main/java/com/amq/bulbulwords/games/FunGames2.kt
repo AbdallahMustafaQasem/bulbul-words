@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import com.amq.bulbulwords.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -311,7 +311,7 @@ fun LongCatGame(host: GameHost) = Rounds(host, "القطة الطويلة 🐈")
     var reach by remember { mutableIntStateOf(-1) }
     val scope = rememberCoroutineScope()
     Prompt(host, "اجعل القطة تصل إلى ${arDef(target.ar)}", target.emoji)
-    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 10.dp)) {
+    LtrField { BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 10.dp)) {
         val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat()
         val spots = words.indices.map { Offset(w * 0.78f, h * (0.18f + 0.3f * it)) }
         val base = Offset(w * 0.14f, h * 0.85f)
@@ -334,7 +334,7 @@ fun LongCatGame(host: GameHost) = Rounds(host, "القطة الطويلة 🐈")
                     }
                 }, contentAlignment = Alignment.Center) { Pic(wd.emoji, 64.dp) }
         }
-    }
+    } }
 }
 
 // 18 ── Driving: steer into the lane with the asked picture
@@ -367,7 +367,7 @@ fun DriveGame(host: GameHost) {
     }
     GameFrame(host, "السواقة 🚗", got, got) {
         Row(verticalAlignment = Alignment.CenterVertically) { Text("اجمع: ", fontSize = 22.sp, fontWeight = FontWeight.Black, color = Ink); Pic(target.emoji, 44.dp); Text(" ${target.label()}", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink) }
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(24.dp)).background(Color(0xFF546E7A)).pointerInput(Unit) {
+        LtrField { BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(24.dp)).background(Color(0xFF546E7A)).pointerInput(Unit) {
             detectTapGestures { p -> lane = (p.x / size.width * 3).toInt().coerceIn(0, 2); Sounds.playFx(Fx.SWOOSH, 0.3f) }
         }) {
             val w = maxWidth; val h = maxHeight
@@ -377,7 +377,7 @@ fun DriveGame(host: GameHost) {
             items.forEach { (l, y, wd) -> Box(Modifier.offset(x = w * (l / 3f) + w / 6 - 32.dp, y = h * y)) { Pic(wd.emoji, 64.dp) } }
             val cx by androidx.compose.animation.core.animateDpAsState(w * (lane / 3f) + w / 6 - 36.dp, label = "car")
             Text("🚗", fontSize = 64.sp, modifier = Modifier.offset(x = cx, y = h * 0.8f).graphicsLayer { rotationZ = -90f })
-        }
+        } }
         Text("👆 المس الطريق لتغيّر المسار", fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.padding(6.dp))
     }
 }
@@ -438,7 +438,7 @@ fun GardenGame(host: GameHost) = Rounds(host, "حديقة الزهور 🌷") { 
     val color = remember { listOf("🌷" to "حمراء", "🌻" to "صفراء", "🪻" to "بنفسجية", "🌸" to "وردية", "🌼" to "صفراء فاتحة").random() }
     val planted = remember { mutableStateListOf<Offset>() }
     Prompt(host, "ازرع ${NUM_AR[n]} أزهار ${color.second}", color.first)
-    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(24.dp))
+    LtrField { BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(24.dp))
         .background(Brush.verticalGradient(listOf(Color(0xFF8FD3FF), Color(0xFF8FD3FF), Color(0xFF8D6E63))))
         .pointerInput(Unit) {
             detectTapGestures { p ->
@@ -451,5 +451,5 @@ fun GardenGame(host: GameHost) = Rounds(host, "حديقة الزهور 🌷") { 
         Text("☀️", fontSize = 50.sp, modifier = Modifier.offset(x = 16.dp, y = 10.dp).floating())
         planted.forEach { p -> Text(color.first, fontSize = 52.sp, modifier = Modifier.offset(x = maxWidth * p.x - 26.dp, y = maxHeight * p.y - 40.dp).popIn()) }
         Text("👆 المس الأرض لتزرع", Modifier.align(Alignment.BottomCenter).padding(10.dp), fontWeight = FontWeight.Bold, color = Color.White)
-    }
+    } }
 }

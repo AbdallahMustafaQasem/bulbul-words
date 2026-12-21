@@ -24,7 +24,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import com.amq.bulbulwords.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -294,7 +294,7 @@ fun PixelMenu(ctx: ActCtx) {
             items(listOf(100, 101) + PIX_TEMPLATES.indices) { m ->
                 Column(Modifier.clip(RoundedCornerShape(22.dp)).background(Color.White).bouncyClick { mode = m }.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(if (m == 100) "▦" else if (m == 101) "▩" else PIX_TEMPLATES[m].emoji, fontSize = 50.sp, color = ctx.accent)
-                    Text(if (m == 100) "حر ٨×٨" else if (m == 101) "حر ١٢×١٢" else "لوّن بالأرقام: " + PIX_TEMPLATES[m].name, fontWeight = FontWeight.Bold, color = Ink, fontSize = 14.sp, maxLines = 2)
+                    Text(if (m == 100) "حر ٨×٨" else if (m == 101) "حر ١٢×١٢" else "لوّن بالأرقام: " + PIX_TEMPLATES[m].name, fontWeight = FontWeight.Bold, color = Ink, fontSize = 13.sp, maxLines = 3, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
         }

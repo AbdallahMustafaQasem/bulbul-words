@@ -1,0 +1,733 @@
+# Arabic text <TAB> English text. Read by data/I18n.kt and tools/voice/build_catalog.js.
+# {} is a changing part. In English: {1} = first part translated, {l1} = the same in lower case, {=1} = left as it is.
+أحسنت!	Well done!
+برافو!	Bravo!
+ممتاز!	Excellent!
+شاطر!	Clever!
+رائع!	Great!
+بلبل	Bulbul
+تغريد! أحسنت!	Tweet tweet! Well done!
+قطقوطة	Kitty
+مياو! رائع!	Meow! Great!
+دبدوب	Teddy
+أنت بطل!	You are a champion!
+أرنوب	Bunny
+قفزة رائعة!	Great jump!
+ضفدوع	Froggy
+نقيق! ممتاز!	Ribbit! Excellent!
+فيلو	Elly
+شاطر جدًا!	Very clever!
+بطريق	Penguin
+روبو	Robo
+بيب بوب! صحيح!	Beep boop! Correct!
+القرية	The village
+المزرعة	The farm
+البحر	The sea
+الغابة	The forest
+الصحراء	The desert
+المدينة	The city
+الجبال الثلجية	The snowy mountains
+الفضاء	Space
+أحمر	Red
+أزرق	Blue
+أخضر	Green
+أصفر	Yellow
+بنفسجي	Purple
+برتقالي	Orange
+وردي	Pink
+بني	Brown
+أسود	Black
+أبيض	White
+سماوي	Sky blue
+رمادي	Gray
+قوس قزح	Rainbow
+قاطرة بخارية	Steam train
+قطار سريع	Fast train
+قطار الحلوى	Candy train
+قطار الفضاء	Space train
+نجوم	Stars
+قلوب	Hearts
+أزهار	Flowers
+أعلام	Flags
+أضواء	Lights
+صفارة	Whistle
+توت توت	Toot toot
+بوق	Horn
+كوكو	Cuckoo
+سرير	Bed
+مصباح	Lamp
+نبتة	Plant
+كرة	Ball
+لوحة	Painting
+كتب	Books
+جيتار	Guitar
+صاروخ لعبة	Toy rocket
+بالون	Balloon
+هدية الأسبوع: 10 نجوم!	Weekly gift: 10 stars!
+حصلت على: {}	You got: {1}
+حصلت على {} نجوم!	You got {=1} stars!
+لحن القطار	Train tune
+لحن العش	Nest tune
+لحن الاحتفال	Party tune
+النجمة الصغيرة	Twinkle star
+الخروف الصغير	Little lamb
+هل أنت نائم؟	Are you sleeping?
+نشيد الفرح	Song of joy
+الجسر	The bridge
+القارب	The boat
+نامي يا صغيرة	Lullaby
+رمضان كريم!	Ramadan Kareem!
+عيد سعيد!	Happy Eid!
+الشتاء جميل!	Winter is lovely!
+عيد ميلاد سعيد!	Happy birthday!
+رمضان كريم! {}	Ramadan Kareem! {1}
+عيد سعيد! {}	Happy Eid! {1}
+الشتاء جميل! {}	Winter is lovely! {1}
+عيد ميلاد سعيد! {}	Happy birthday! {1}
+الفواكه	Fruits
+الخضروات	Vegetables
+الطعام	Food
+الملابس	Clothes
+الحيوانات	Animals
+الطيور	Birds
+أجزاء الجسم	Body
+مكونات المنزل	Home
+وسائل المواصلات	Transport
+العائلة	Family
+الأماكن	Places
+الأفعال	Actions
+الألعاب	Toys
+المشاعر	Feelings
+الأرقام	Numbers
+الحروف	Letters
+اضرب الخلد	Whack the mole
+فقاعات التغليف	Bubble wrap
+الألعاب النارية	Fireworks
+الفشار	Popcorn
+الضفدع القافز	Jumping frog
+الهدايا والشبابيك	Hidden gifts
+صيد السمك	Fishing
+خمّن الحيوان	Guess the animal
+أطعم بلبل	Feed Bulbul
+بطاقات الخدش	Scratch cards
+الحشرات الضاحكة	Giggly bugs
+كسر الطوب	Brick breaker
+كسر الطوب بالأشكال	Shape bricks
+تصويب الكرات	Ball toss
+الأرنب القافز	Hopping bunny
+نط الحبل	Jump rope
+القطة الطويلة	Long cat
+السواقة	Driving
+المروحة الورقية	Pinwheel
+حديقة الزهور	Flower garden
+اضرب {}!	Tap the {l1}!
+افرقع كل الفقاعات!	Pop all the bubbles!
+فجّر النجمة ذات اللون {}	Pop the {l1} star
+المس حبات الذرة لتصبح فشارًا!	Tap the corn to make popcorn!
+كم حبة فشار؟	How many pieces of popcorn?
+اقفز إلى {}	Jump to the {l1}
+أين {}؟ افتح الهدايا	Where is the {l1}? Open the gifts
+صيد الشتاء	Winter fishing
+اصطد السمكة التي عليها {}	Catch the fish with the {l1}
+من صاحب هذا الصوت؟	Who makes this sound?
+أطعم بلبل {}	Feed Bulbul the {l1}
+👇 اسحب الطعام إلى بلبل	👇 Drag the food to Bulbul
+لذيذ!	Yummy!
+امسح بإصبعك لترى الصورة!	Rub with your finger to see the picture!
+الخنفساء	The ladybug
+النحلة	The bee
+النملة	The ant
+الفراشة	The butterfly
+الدودة	The worm
+الجندب	The grasshopper
+الحلزون	The snail
+المس {}	Touch {l1}
+هههه	Ha ha ha
+دائرة	Circle
+مربع	Square
+مثلث	Triangle
+نجمة	Star
+👆 المس لتبدأ، وحرّك المضرب بإصبعك	👆 Tap to start, then move the paddle with your finger
+اكسر كل الطوب!	Break all the bricks!
+ارمِ الكرة على {}	Throw the ball at the {l1}
+المس الأرنب ليقفز فوق الجزر!	Tap the bunny to hop over the carrots!
+كم جزرة قفز فوقها؟	How many carrots did it hop over?
+المس عندما يقترب الحبل من الأرض!	Tap when the rope is near the ground!
+اجعل القطة تصل إلى {}	Help the cat reach the {l1}
+اجمع {}	Collect the {l1}
+اجمع:	Collect:
+👆 المس الطريق لتغيّر المسار	👆 Tap the road to change lanes
+امسح الشاشة بسرعة لتدور المروحة! 💨	Swipe fast to spin the pinwheel! 💨
+حمراء	Red
+صفراء	Yellow
+بنفسجية	Purple
+وردية	Pink
+صفراء فاتحة	Light yellow
+ازرع {} أزهار {}	Plant {l2} flowers. How many? {1}!
+👆 المس الأرض لتزرع	👆 Tap the ground to plant
+🔥 رائع ×{} ⭐+1	🔥 Great ×{=1} ⭐+1
+اختر الصورة الصحيحة	Pick the right picture
+لعبة الذاكرة	Memory game
+من المختلف؟	Odd one out
+أعطني {}	Give me the {l1}
+أعطني {} ثم {}	Give me the {l1} then the {l2}
+أعطني…	Give me…
+شكراً!	Thank you!
+ابحث عن ٣ نسخ من: {}	Find all 3 copies of: {1}
+ابحث عن {}	Find the {l1}
+ابحث عن…	Find…
+قلب	Heart
+مستطيل	Rectangle
+معين	Diamond
+معيّن	Diamond
+بيضاوي	Oval
+الأشكال	Shapes
+الألوان	Colors
+البازل	Jigsaw
+أصوات	Sounds
+البالونات	Balloons
+صفر	Zero
+واحد	One
+اثنان	Two
+ثلاثة	Three
+أربعة	Four
+خمسة	Five
+ستة	Six
+سبعة	Seven
+ثمانية	Eight
+تسعة	Nine
+عشرة	Ten
+العدّ	Counting
+كم عددها؟	How many?
+قل الكلمة	Say the word
+✔ قلتها!	✔ I said it!
+رتّب	Put in order
+أين تذهب؟	Where does it go?
+الظل	Shadows
+من هذا الظل؟	Whose shadow is this?
+{} يريد {}	The {l1} wants {l2}
+ألبس {}	Put on the {l1}
+ألبس وأطعم	Dress and feed
+ماذا بعد؟	What comes next?
+ما الوظيفة؟	What is it for?
+أين؟	Where?
+قل: {}	Say: {1}
+جملتي	My sentence
+كيف يشعر؟	How does he feel?
+حروف المد والحركات	Arabic vowels
+أعلام الدول	Flags
+الأحجام	Sizes
+المقارنة	Comparing
+اليمين واليسار	Right and left
+مناظر الحيوانات	Animal homes
+أيّها نفس الشكل؟	Find the twin
+وصّل بالشبيه	Matching pairs
+ركّب الوجه	Build a face
+الجمع	Adding
+مد بالألف	long A
+مد بالواو	long U
+مد بالياء	long I
+فتحة	fatha
+ضمة	damma
+كسرة	kasra
+أين {}؟ ({})	Where is {=1}? ({2})
+السعودية	Saudi Arabia
+مصر	Egypt
+الأردن	Jordan
+الإمارات	the Emirates
+الكويت	Kuwait
+قطر	Qatar
+البحرين	Bahrain
+عُمان	Oman
+العراق	Iraq
+سوريا	Syria
+لبنان	Lebanon
+فلسطين	Palestine
+اليمن	Yemen
+المغرب	Morocco
+الجزائر	Algeria
+تونس	Tunisia
+ليبيا	Libya
+السودان	Sudan
+موريتانيا	Mauritania
+تركيا	Turkey
+أمريكا	America
+بريطانيا	Britain
+فرنسا	France
+ألمانيا	Germany
+إيطاليا	Italy
+إسبانيا	Spain
+اليابان	Japan
+الصين	China
+الهند	India
+البرازيل	Brazil
+كندا	Canada
+أستراليا	Australia
+المكسيك	Mexico
+روسيا	Russia
+كوريا	Korea
+باكستان	Pakistan
+إندونيسيا	Indonesia
+ماليزيا	Malaysia
+نيجيريا	Nigeria
+الأرجنتين	Argentina
+أين علم {}؟	Where is the flag of {1}?
+الكبير	Big
+المتوسط	Medium
+الصغير	Small
+أعطني {} الكبير	Give me the big {l1}
+أعطني {} المتوسط	Give me the medium {l1}
+أعطني {} الصغير	Give me the small {l1}
+أين الأكثر؟	Which has more?
+أين الأقل؟	Which has less?
+أين القطار الأطول؟	Which train is longer?
+أين القطار الأقصر؟	Which train is shorter?
+الفيل	The elephant
+الشاحنة	The truck
+فرس النهر	The hippo
+الحوت	The whale
+الفأر	The mouse
+الريشة	The feather
+البالون	The balloon
+الورقة	The leaf
+أيهما أثقل؟	Which one is heavier?
+أيهما أخف؟	Which one is lighter?
+المس السهم الذي يشير إلى اليمين	Tap the arrow that points right
+المس السهم الذي يشير إلى اليسار	Tap the arrow that points left
+إلى أين تذهب السيارة؟	Which way is the car going?
+⬅️ يسار	⬅️ Left
+يمين ➡️	Right ➡️
+البقرة	The cow
+الخروف	The sheep
+الدجاجة	The hen
+الخنزير الصغير	The piglet
+الحصان	The horse
+البطة	The duck
+الأسد	The lion
+القرد	The monkey
+الزرافة	The giraffe
+النمر	The tiger
+الببغاء	The parrot
+الدلفين	The dolphin
+الأخطبوط	The octopus
+السمكة	The fish
+السلطعون	The crab
+السلحفاة	The turtle
+القطب	The North Pole
+البطريق	The penguin
+الدب القطبي	The polar bear
+الفقمة	The seal
+الثعلب	The fox
+الرنة	The reindeer
+{}: أين {}؟	{1}: where is {l2}?
+أين {}؟	Where is the {l1}?
+جد الصورتين المتشابهتين	Find the two pictures that match
+وصّل كل صورة بما يناسبها	Match each picture with its partner
+فرحان	Happy
+حزين	Sad
+متفاجئ	Surprised
+نعسان	Sleepy
+اجعل الوجه {}	Make the face {l1}
+العينان	Eyes
+الفم	Mouth
+الشعر	Hair
+كم المجموع؟	How many altogether?
+{} زائد {} يساوي كم؟	What is {l1} plus {l2}?
+زيّن فانوس رمضان	Decorate the lantern
+زيّن شجرة الشتاء	Decorate the winter tree
+العيدية	Eid gift
+كعكة عيد الميلاد	Birthday cake
+ضع الجوهرة ذات اللون {}	Put on the {l1} gem
+علّق الكرة ذات اللون {}	Hang the {l1} ball
+أخاك	your brother
+أختك	your sister
+صديقك	your friend
+دنانير	dinars
+دينار	dinar
+أعطِ {} {} {}	Give {l1} {l2} {l3}
+أعطِ {} اثنان دينار	Give {l1} two dinars
+أعطِ الصغير {} {}	Give the baby {l1} {l2}
+أعطِ الصغير اثنان دينار	Give the baby two dinars
+أعطِ ✔	Give ✔
+شكرًا! عيد سعيد	Thank you! Happy Eid
+انفخ الشموع! المس كل شمعة	Blow out the candles! Tap each candle
+كم شمعة أطفأت؟	How many candles did you blow out?
+بازل السيارات	Car puzzle
+بازل الألوان	Color puzzle
+بازل الأشكال الملونة	Shape puzzle
+البازل الدائري	Ring puzzle
+بازل الكرات	Ball sorting
+بازل البوظة	Ice cream puzzle
+المكعبات المنزلقة	Sliding tiles
+المتاهات	Mazes
+مكعبات البناء	Building blocks
+رتّب القطع لتصنع {}	Put the pieces in order to make the {l1}
+👆 المس قطعتين لتبدّل مكانهما	👆 Tap two pieces to swap them
+ضع كل كرة في سلة لونها	Put each ball in the basket of its color
+ضع كل قطعة في مكان لونها	Put each piece on its color
+الدائرة	The circle
+المربع	The square
+المثلث	The triangle
+النجمة	The star
+القلب	The heart
+ضع كل شكل في فتحته	Put each shape in its hole
+المس الحلقات لتدور حتى تكتمل الصورة	Tap the rings to turn them until the picture is whole
+فراولة	Strawberry
+شوكولاتة	Chocolate
+فانيلا	Vanilla
+نعناع	Mint
+مانجو	Mango
+{} ثم {}	{1} then {l2}
+{} ثم {} ثم {}	{1} then {l2} then {l3}
+ضع {} ثم {}	Put {l1} then {l2}
+ضع {} ثم {} ثم {}	Put {l1} then {l2} then {l3}
+حرّك المكعبات لتكمل صورة {}	Slide the tiles to finish the picture of the {l1}
+أوصل بلبل إلى العش 🪺	Take Bulbul to the nest 🪺
+👆 اسحب بلبل بإصبعك	👆 Drag Bulbul with your finger
+هههه! سقط البرج	Ha ha ha! The tower fell down
+ابنِ برجًا من {} مكعبات	Build a tower of {l1} blocks
+➕ مكعب	➕ Block
+إعلان	Ad
+📊 التقدّم	📊 Progress
+⚙️ الإعدادات	⚙️ Settings
+الآلات	Instruments
+الأغاني	Songs
+الأصوات	Sounds
+🌈 الكل	🌈 All
+جديد	New
+جديد!	New!
+🎉 ألعاب المرح	🎉 Fun games
+🎮 ألعاب الكلمات	🎮 Word games
+🔤 ألعاب التعلّم	🔤 Learning games
+🧩 الألغاز والذكاء	🧩 Puzzles and thinking
+🎊 ألعاب الموسم	🎊 Season games
+هل أعجبك بلبل الكلمات؟	Do you like Bulbul Words?
+للأهل: تقييمكم على Google Play يساعد أسرًا أخرى على العثور على التطبيق.	For parents: your rating on Google Play helps other families find the app.
+قيّم الآن	Rate now
+لاحقًا	Later
+بلبل الكلمات	Bulbul Words
+أهلاً يا {}! 👋	Hello, {=1}! 👋
+اختر ما تريد أن تتعلم اليوم	Choose what to learn today
+🔈 لا يوجد صوت عربي على جهازك. اضغط هنا لتثبيته من إعدادات النطق.	🔈 There is no Arabic voice on your device. Tap here to install one from the speech settings.
+ألعاب تعليمية	Learning games
+أفضل نتيجة {}٪	Best score {=1}%
+أحسنت! 🎉	Well done! 🎉
+أحسنت المحاولة! 💪	Good try! 💪
+❓ عربة الغموض: نجوم مضاعفة ×2	❓ Mystery wagon: double stars ×2
+هدية لأنك لعبت 5 ألعاب! المسها	A gift for playing 5 games! Tap it
+🔁 العب مرة أخرى	🔁 Play again
+🚂 رجوع	🚂 Back
+متابعة أداء الطفل	Your child's progress
+⭐ {} نجمة · {} كلمة تعلّمها من {}	⭐ {=1} stars · {=2} words learned out of {=3}
+{} مرة	{=1} times
+الإعدادات	Settings
+ℹ️ عن المطوّر	ℹ️ About the developer
+قيّم التطبيق، وشاهد تطبيقات أخرى للمطوّر.	Rate the app and see the developer's other apps.
+عرض	Open
+تغيير كلمة المرور	Change password
+اختر كلمة مرور جديدة لمنطقة الأهل.	Choose a new password for the parents area.
+حفظ	Save
+🔐 كلمة المرور	🔐 Password
+🔒 قفل الآن	🔒 Lock now
+🎂 عيد ميلاد الطفل (شهر-يوم، مثل 05-21)	🎂 Child's birthday (month-day, like 05-21)
+اسم الطفل	Child's name
+🔊 صوت نطق الكلمات	🔊 Spoken words
+🔔 المؤثرات الصوتية	🔔 Sound effects
+🎵 موسيقى الخلفية	🎵 Background music
+🔤 إظهار الكلمات مكتوبة	🔤 Show written words
+🌙 الوضع الهادئ (بدون أصوات الخطأ)	🌙 Calm mode (no wrong-answer sounds)
+⏰ مدة اللعب في كل جلسة	⏰ Play time per session
+بلا حد	No limit
+{} دقيقة	{=1} min
+🎁 وقت لعب إضافي	🎁 Extra play time
+للأهل فقط: شاهدوا إعلانًا قصيرًا لإضافة 10 دقائق لعب لهذه الجلسة.	Parents only: watch a short ad to add 10 minutes of play to this session.
+شاهد إعلانًا (+10 دقائق)	Watch an ad (+10 minutes)
+الإعلان غير جاهز الآن	The ad is not ready yet
+🐢 سرعة النطق	🐢 Speaking speed
+🎯 هدف اليوم	🎯 Today's goal
+أنجزت الهدف! 🎉	Goal reached! 🎉
+كلمة المرور (4 أحرف أو أرقام على الأقل)	Password (at least 4 letters or numbers)
+أعد كتابة كلمة المرور	Type the password again
+كلمة المرور قصيرة، اكتب 4 أحرف أو أرقام على الأقل.	The password is too short. Use at least 4 letters or numbers.
+الكلمتان غير متطابقتين.	The passwords do not match.
+تذكّر كلمة المرور جيداً. إذا نسيتها فيمكنك مسح بيانات التطبيق من إعدادات الجهاز، لكن سيُحذف التقدّم.	Remember this password. If you forget it, you can clear the app's data in the device settings, but progress will be deleted.
+🔒 تفعيل منطقة الأهل	🔒 Turn on the parents area
+منطقة الأهل غير مفعّلة بعد. اختر كلمة مرور تحمي الإعدادات ومتابعة التقدّم، ولن يستطيع الطفل فتحها.	The parents area is not on yet. Choose a password to protect the settings and progress, so your child cannot open them.
+تفعيل	Turn on
+🔒 منطقة الأهل	🔒 Parents area
+اكتب كلمة المرور للدخول	Enter the password
+كلمة المرور	Password
+دخول	Enter
+محاولات كثيرة. انتظر {} ثانية.	Too many tries. Wait {=1} seconds.
+محاولات كثيرة. انتظر 30 ثانية.	Too many tries. Wait 30 seconds.
+كلمة المرور غير صحيحة.	Wrong password.
+نسيتَ كلمة المرور؟ امسح بيانات التطبيق من إعدادات الجهاز (سيُحذف التقدّم).	Forgot the password? Clear the app's data in the device settings (progress will be deleted).
+ملصقاتي 🌟	My stickers 🌟
+جمعتَ {} من {} ملصقاً. أجب عن الكلمة صحيحاً من أول مرة في لعبة لتفتح ملصقها، أو شاهدها في التعلّم في يومين مختلفين.	You have {=1} of {=2} stickers. Get a word right on the first try in a game to open its sticker, or see it in Learn on two different days.
+🎉 ملصق جديد!	🎉 New sticker!
+🎉 {} ملصقات جديدة!	🎉 {=1} new stickers!
+💡 نصائح للأهل	💡 Tips for parents
+حسناً	OK
+انتهى وقت اللعب!	Play time is over!
+أحسنتَ اليوم! حان وقت الراحة 💤	Well done today! Time to rest 💤
+🔒 للأهل: متابعة اللعب	🔒 Parents: keep playing
+تعلّم	Learn
+ألعاب	Games
+موسيقى	Music
+ارسم	Draw
+بيت بلبل	Bulbul's nest
+ملصقاتي	Stickers
+الأهل	Parents
+عن المطوّر	About the developer
+شكراً لاستخدامك بلبل الكلمات. إذا أفاد طفلك فتقييمك يساعد أهالي آخرين على العثور عليه.	Thank you for using Bulbul Words. If it helped your child, your rating helps other parents find it.
+⭐ قيّم التطبيق	⭐ Rate the app
+المزيد من تطبيقات المطوّر	More apps by the developer
+تعذّر تحميل التطبيقات. تحقّق من اتصال الإنترنت.	Could not load the apps. Check your internet connection.
+إعادة المحاولة	Try again
+قريبًا	Coming soon
+عرض في Google Play	View on Google Play
+تتبّع الحروف العربية	Trace Arabic letters
+الحروف العربية	Arabic letters
+تتبّع الحروف الإنجليزية	Trace English letters
+تتبّع الأرقام	Trace numbers
+تتبّع الأشكال	Trace shapes
+تتبّع الخطوط	Trace lines
+الخطوط	Lines
+لوح الرسم	Drawing board
+التلوين	Coloring
+وصّل النقاط	Connect the dots
+الرسم المضيء	Glow drawing
+الألوان المائية	Watercolor
+رسم المربعات	Pixel art
+معرض رسوماتي	My gallery
+هلال	Crescent
+خط أفقي	Straight line across
+خط عمودي	Straight line down
+خط مائل	Slanted line
+خط متموج	Wavy line
+خط متعرج	Zigzag line
+حلزون	Spiral
+قوس	Arch
+جبال	Mountains
+تتبّع: {}	Trace: {1}
+حفظنا رسمتك في المعرض!	Your drawing is saved in the gallery!
+ارسم واضغط 💾 لتحفظ رسمتك هنا	Draw and tap 💾 to save your drawing here
+الزهرة	The flower
+السيارة	The car
+البوظة	The ice cream
+القطار	The train
+لوّن {} {}	Color {l1} {=2}
+لوّن {}	Color {l1}
+رائع! لوّنت {}	Great! You colored {l1}
+بيت	House
+قارب	Boat
+سمكة	Fish
+صاروخ	Rocket
+وصّل النقاط بالترتيب	Connect the dots in order
+ابدأ من ١ ثم اتبع الأرقام	Start at 1 and follow the numbers
+وجه مبتسم	Smiley face
+شجرة	Tree
+تفاحة	Apple
+فطر	Mushroom
+بطة	Duck
+حر ٨×٨	Free 8×8
+حر ١٢×١٢	Free 12×12
+لوّن بالأرقام: {}	Color by number: {1}
+لوّن بالأرقام {}	Color by number {=1}
+لوّن بالأرقام	Color by number
+لوّن بالأرقام:	Color by number:
+رائع! {}	Great! {1}
+اشتقت لك كثيرًا!	I missed you so much!
+أهلًا بك في عشي!	Welcome to my nest!
+🪺 بيت بلبل	🪺 Bulbul's nest
+هههه! هذا يدغدغ	Ha ha ha! That tickles
+أطعمه	Feed
+لذيذ! شكرًا	Yummy! Thank you
+أيقظه	Wake up
+نيّمه	Sleep
+العب معه	Play
+رحلة القطار	Train journey
+ورشة القطار	Train workshop
+اختر رفيقك	Pick a friend
+شاراتي	My badges
+بلبل يكبر كلما تعلّمت	Bulbul grows as you learn
+تعلّم {} كلمة أخرى ليكبر بلبل	Learn {=1} more words to help Bulbul grow
+بلبل أصبح ملوّنًا! أنت رائع 🌈	Bulbul is colorful now! You are great 🌈
+اختر رفيقك في الألعاب	Pick your friend for the games
+تم ✔	Done ✔
+أكمل ملصقات مجموعة لتربح شارتها	Finish a sticker set to win its badge
+حسنًا	OK
+تعلّم {} كلمة للوصول إلى {} {}	Learn {=1} words to reach {=2} {l3}
+🎨 الألوان	🎨 Colors
+🚂 الشكل	🚂 Shape
+✨ الزينة	✨ Decorations
+📯 الصفارة	📯 Whistle
+🪺 العش	🪺 Nest
+اجمع نجومًا أكثر بالتعلّم واللعب!	Earn more stars by learning and playing!
+هيا نشرب الماء!	Let's drink some water!
+لنقفز 5 مرات!	Let's jump five times!
+لنتمدد مثل القطة!	Let's stretch like a cat!
+انظر من النافذة وعدّ 3 أشياء!	Look out of the window and count three things!
+اذهب واحضن ماما أو بابا!	Go and hug Mom or Dad!
+تعبنا، لنرتاح قليلًا! {}	We are tired, let's take a little rest! {1}
+وقت الاستراحة!	Break time!
+حسنًا 👍	OK 👍
+اختر الصورة	Pick the picture
+بيانو بلبل	Bulbul's piano
+بيانو القطة	Cat piano
+بيانو الحيوانات	Animal piano
+إكسيليفون	Xylophone
+ساكسفون	Saxophone
+فلوت	Flute
+ناي	Pan flute
+هارمونيكا	Harmonica
+أكورديون	Accordion
+هارب	Harp
+طبول	Drums
+لوحات الطبول	Drum pads
+بونغو	Bongos
+زجاجات موسيقية	Musical bottles
+أجراس	Bells
+الضفادع المغنية	Singing frogs
+الضفادع الدوّارة	Spinning frogs
+اسحب إصبعك على الفتحات 👉	Slide your finger over the holes 👉
+اسحب على الأوتار لتعزف 🎵	Slide over the strings to play 🎵
+المس الأوتار أو اسحب عليها ✨	Tap the strings or slide over them ✨
+👋 اليد اليمنى واليد اليسرى 🤚	👋 Right hand and left hand 🤚
+استمع للأغنية	Listen to the song
+اعزف معي	Play along
+كرّر اللحن	Copy the tune
+الإيقاعات	Beats
+نوع الموسيقى	Music styles
+مسرح الحفلة	Party stage
+غرف النوم	Bedrooms
+لوحة DJ	DJ board
+مؤثرات 1	Effects 1
+مؤثرات 2	Effects 2
+مؤثرات 3	Effects 3
+أصوات منوعة	Mixed sounds
+⏸️ إيقاف	⏸️ Stop
+▶️ اعزف مرة أخرى	▶️ Play again
+رائع! عزفت الأغنية كلها 🎉	Great! You played the whole song 🎉
+اضغط المفتاح المضيء ✨	Press the glowing key ✨
+🔁 مرة أخرى	🔁 Again
+👀 استمع وانظر...	👀 Listen and look...
+👆 دورك! كرّر	👆 Your turn! Copy it
+الطول: {} · الأفضل: {}	Length: {=1} · Best: {=2}
+روك	Rock
+رقص	Dance
+طبلة	Drum
+تصفيق	Clapping
+قطار	Train
+هادئ	Calm
+مرح	Happy
+مارش	March
+👆 اختر إيقاعًا	👆 Pick a beat
+الضفدع	The frog
+الأرنب	The rabbit
+الروبوت	The robot
+القطة	The cat
+الدب	The bear
+👆 اختر من يعزف	👆 Pick who plays
+غرفة بلبل	Bulbul's room
+غرفة القطة	Cat's room
+غرفة الدب	Bear's room
+أطفئ	Off
+أشعل	On
+⏹️ إيقاف الكل	⏹️ Stop all
+💥 مؤثرات 1	💥 Effects 1
+⚡ مؤثرات 2	⚡ Effects 2
+🌀 مؤثرات 3	🌀 Effects 3
+كلب	Dog
+قطة	Cat
+بقرة	Cow
+خروف	Sheep
+أسد	Lion
+ضحك	Laughing
+روبوت	Robot
+طائرة	Plane
+إسعاف	Ambulance
+جرس الباب	Doorbell
+هاتف	Phone
+سيارة	Car
+ساعة الوقواق	Cuckoo clock
+هو هو	Woof woof
+مياو	Meow
+مووو	Moo
+ماااع	Baa
+زئير	Roar
+صباح الخير	Good morning
+مرحبًا	Hello
+مساء الخير	Good evening
+{} يا {}!	{1}, {=2}!
+اشتقت لك! هيا نركب القطار	I missed you! Let's ride the train
+{} اختر عربة	{1} Pick a wagon
+هيا نلعب! جرّب {}	Let's play! Try {l1}
+تغريد! أنا بلبل	Tweet tweet! I am Bulbul
+👈 اسحب القطار لترى كل العربات	👉 Drag the train to see all the wagons
+وصلنا إلى {}!	We arrived at {l1}!
+وصلنا إلى {}! عالم جديد	We arrived at {l1}! A new world
+رائع! 🎉	Great! 🎉
+مياو مياو	Meow meow
+هاو هاو	Woof woof
+موووو	Moooo
+غررر	Grrrr
+هيييي هيييي	Neigh neigh
+ماااا ماااا	Baa baa
+بااااو	Pawoo
+أوو أوو أاا أاا	Ooh ooh ah ah
+صيييي صيييي	Squeak squeak
+صيييي	Squeak
+واااا	Yip yip
+أووووو	Awoooo
+نيف نيف	Oink oink
+ففففف	Hisssss
+نق نق	Ribbit ribbit
+إييي إييي	Eee eee
+زززز	Bzzzz
+ريييي ريييي	Chirp chirp
+أوه أوه	Arf arf
+أووو أووو	Hoo hoo
+قوقوقو قوقوقو	Cluck cluck
+كوكو كوكوو	Cock a doodle doo
+بيو بيو	Cheep cheep
+بط بط	Quack quack
+هونك هونك	Honk honk
+كييي كييي	Screech
+هووو هووو	Hoot hoot
+مرحبا مرحبا	Hello hello
+غوغو غوغو	Coo coo
+ماياو ماياو	Mayow mayow
+واك واك	Wak wak
+قلق قلق قلق	Gobble gobble gobble
+زقزق زقزق	Tweet tweet
+تك تك	Tick tock
+بوم بوم	Boom boom
+طق طق	Knock knock
+فروووم	Vroooom
+ووووش	Whoosh
+أحبك	I love you
+بيب بوب	Beep boop
+تشو تشو	Choo choo
+كليك	Click
+دم دم	Rum pum pum
+بوب	Pop
+ترررر	Rattle rattle
+برررر برررر	Brrr brrr
+برررم برررم	Vroom vroom
+بووو	Tooot
+بووو بووو	Tooot tooot
+بيب بيب	Beep beep
+ترن ترن	Ring ring
+تك تك تك	Tick tick tick
+توت توووت	Toot tooot
+دنج دنج	Ding ding
+زززززيييي	Zzzzoom
+ششششش	Shhhh
+طرطرطر	Chop chop chop
+فرررووم	Vrrroom
+ڤرررم	Vrrrm
+ني نو ني نو	Nee naw nee naw
+ويو ويو	Wee woo
+ويييو ويييو	Weee woo weee woo
+ويييي	Wheeee

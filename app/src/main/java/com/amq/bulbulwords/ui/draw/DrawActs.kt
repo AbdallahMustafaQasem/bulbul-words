@@ -33,7 +33,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import com.amq.bulbulwords.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -87,7 +87,7 @@ import kotlin.math.min
 fun drawActs(): List<ActDef> = listOf(
     ActDef("trace_ar", "تتبّع الحروف العربية", "أ", Color(0xFFE76F51)) { TraceMenu(it, TRACE_AR, "الحروف العربية") },
     ActDef("trace_en", "تتبّع الحروف الإنجليزية", "A", Color(0xFF2A9D8F)) { TraceMenu(it, TRACE_EN, "English letters") },
-    ActDef("trace_num", "تتبّع الأرقام", "١", Color(0xFF8338EC)) { TraceMenu(it, TRACE_NUM, "الأرقام") },
+    ActDef("trace_num", "تتبّع الأرقام", "🔢", Color(0xFF8338EC)) { TraceMenu(it, TRACE_NUM, "الأرقام") },
     ActDef("trace_shape", "تتبّع الأشكال", "⭐", Color(0xFFFF006E)) { TraceMenu(it, TRACE_SHAPES, "الأشكال") },
     ActDef("trace_line", "تتبّع الخطوط", "〰️", Color(0xFF3A86FF)) { TraceMenu(it, TRACE_LINES, "الخطوط") },
     ActDef("board", "لوح الرسم", "🖍️", Color(0xFFFFB703)) { DrawBoard(it, BoardMode.NORMAL) },
@@ -119,9 +119,9 @@ fun ColorRow(selected: Color, colors: List<Color> = PALETTE, rainbow: Boolean = 
 
 // ─────────────────────────────────── Tracing ───────────────────────────────────
 
-class TraceItem(val label: String, val say: String, val lang: Lang = Lang.FUSHA, val draw: (android.graphics.Canvas, Float, Paint) -> Unit)
+class TraceItem(val label: String, val say: String, val lang: Lang = Lang.FUSHA, val translate: Boolean = true, val draw: (android.graphics.Canvas, Float, Paint) -> Unit)
 
-private fun textItem(t: String, say: String = t, lang: Lang = Lang.FUSHA) = TraceItem(t, say, lang) { c, s, p ->
+private fun textItem(t: String, say: String = t, lang: Lang = Lang.FUSHA, translate: Boolean = true) = TraceItem(t, say, lang, translate) { c, s, p ->
     p.style = Paint.Style.FILL; p.textSize = s * 0.72f; p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.DEFAULT_BOLD
     val fm = p.fontMetrics; c.drawText(t, s / 2, s / 2 - (fm.ascent + fm.descent) / 2, p)
 }
@@ -132,7 +132,7 @@ private fun strokeItem(label: String, say: String, path: (android.graphics.Path,
 }
 
 private val AR_NAMES = listOf("أ" to "ألف", "ب" to "باء", "ت" to "تاء", "ث" to "ثاء", "ج" to "جيم", "ح" to "حاء", "خ" to "خاء", "د" to "دال", "ذ" to "ذال", "ر" to "راء", "ز" to "زاي", "س" to "سين", "ش" to "شين", "ص" to "صاد", "ض" to "ضاد", "ط" to "طاء", "ظ" to "ظاء", "ع" to "عين", "غ" to "غين", "ف" to "فاء", "ق" to "قاف", "ك" to "كاف", "ل" to "لام", "م" to "ميم", "ن" to "نون", "هـ" to "هاء", "و" to "واو", "ي" to "ياء")
-val TRACE_AR = AR_NAMES.map { textItem(it.first, it.second) }
+val TRACE_AR = AR_NAMES.map { textItem(it.first, it.second, translate = false) } // letter names stay Arabic
 val TRACE_EN = ('A'..'Z').map { textItem("$it", "$it", Lang.EN) } + ('a'..'z').map { textItem("$it", "$it", Lang.EN) }
 val TRACE_NUM = listOf("٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩").mapIndexed { i, d -> textItem(d, com.amq.bulbulwords.games.NUM_AR[i]) } + (0..9).map { textItem("$it", com.amq.bulbulwords.games.NUM_AR[it]) }
 val TRACE_SHAPES = listOf(
@@ -196,7 +196,7 @@ private fun TraceScreen(ctx: ActCtx, items: List<TraceItem>, index: Int, onIndex
     var done by remember(index) { mutableStateOf(false) }
     var party by remember { mutableIntStateOf(0) }
     var color by remember { mutableStateOf(PALETTE[0]) }
-    LaunchedEffect(index) { ctx.speaker.sayText(item.say, item.lang) }
+    LaunchedEffect(index) { ctx.speaker.sayText(item.say, item.lang, translate = item.translate) }
     val progress = if (cells.isEmpty()) 0f else covered.size / cells.size.toFloat()
     ActFrame(ActCtx(ctx.speaker, ctx.accent, onBack), "تتبّع: ${item.label}") {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -215,7 +215,7 @@ private fun TraceScreen(ctx: ActCtx, items: List<TraceItem>, index: Int, onIndex
                         for (y in y0..y1) for (x in x0..x1) if (hypot((x + 0.5f) * cs - p.x, (y + 0.5f) * cs - p.y) < rad) { val k = y * n + x; if (k in cellSet(cells)) covered[k] = true }
                     }
                     detectDragGestures(onDragStart = { strokes.add(mutableListOf(it)); mark(it) }, onDragEnd = {
-                        if (!done && covered.size >= cells.size * 0.88f) { done = true; party++; Sounds.playFx(Fx.TADA); ctx.speaker.sayText(item.say, item.lang); com.amq.bulbulwords.data.Progress.addStars(1) }
+                        if (!done && covered.size >= cells.size * 0.88f) { done = true; party++; Sounds.playFx(Fx.TADA); ctx.speaker.sayText(item.say, item.lang, translate = item.translate); com.amq.bulbulwords.data.Progress.addStars(1) }
                     }) { c, _ ->
                         c.consume(); strokes.lastOrNull()?.add(c.position); mark(c.position); tick++
                         if (tick % 10 == 0) Sounds.playFx(Fx.SHAKER, 0.12f)
@@ -239,7 +239,7 @@ private fun TraceScreen(ctx: ActCtx, items: List<TraceItem>, index: Int, onIndex
             ColorRow(color) { color = it }
             Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 RoundBtn("➡️", enabled = index > 0) { onIndex(index - 1) }
-                RoundBtn("🔊") { ctx.speaker.sayText(item.say, item.lang) }
+                RoundBtn("🔊") { ctx.speaker.sayText(item.say, item.lang, translate = item.translate) }
                 RoundBtn("🔄") { strokes.clear(); covered.clear(); done = false }
                 RoundBtn("⬅️", enabled = index < items.size - 1) { onIndex(index + 1) }
             }

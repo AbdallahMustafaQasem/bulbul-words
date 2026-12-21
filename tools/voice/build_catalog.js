@@ -101,8 +101,23 @@ for (const f of walk(SRC).filter(f => !/data[\\/]Words/.test(f) && !SILENT_FILE.
 // 3. Parts the scan cannot see (nested in code or built at run time).
 for (const l of ["ب", "ت", "د", "ر", "س", "م", "ن", "ل", "ك", "ف"]) for (const v of ["\u064E", "\u064F", "\u0650", "ا", "و", "ي"]) add(l + v, "ar", "haraka", "app/src/main/java/com/amq/bulbulwords/games/LearnGames.kt (HarakatGame)");
 ["ثم", "دنانير", "دينار", "فوق", "تحت", "داخل", "بجانب", "أمام", "خلف"].forEach(t => add(t, "ar", "piece", EX));
-["the", "is", "then", "then the", "wants", "and finally", "Find", "Say", "on", "under", "in", "next to", "in front of", "behind"].forEach(t => add(t, "en", "piece", EX));
+["the", "is", "then", "then the", "wants", "wants the", "Find the", "Put on the", "Give the baby", "and finally", "Find", "Say", "on", "under", "in", "next to", "in front of", "behind"].forEach(t => add(t, "en", "piece", EX));
 ["box", "chair", "sofa", "basket", "house", "bear", "ball", "cat", "dog", "apple", "three", "four", "five", "six"].forEach(t => add(t, "en", "word", EX));
+
+// 3b. English version of every spoken Arabic text (the app says it when the language is English).
+const I18N = require("./i18n.js"), TSV = "app/src/main/assets/i18n/en.tsv";
+const spokenAr = [...rows.values()].filter(r => r.lang === "ar" && r.kind !== "haraka" && r.kind !== "word-the");
+for (const r of spokenAr) {
+  const en = I18N.find(r.text);
+  if (en && !I18N.hasArabic(en)) add(en, "en", r.kind, TSV + " (" + r.text + ")");
+}
+// Sentences with a changing part: the fixed pieces around it. The changing part is a recorded word.
+const arNorm = new Set(spokenAr.map(r => normalize(r.text)));
+for (const t of I18N.templates) {
+  const fixed = t.parts.map(normalize).filter(Boolean);
+  if (!fixed.length || !fixed.every(p => arNorm.has(p)) || /\{=/.test(t.en)) continue;
+  for (const p of t.en.split(/\{l?\d\}/)) if (/[a-z]/i.test(p)) add(p.replace(/^[^A-Za-z]+|[\s:,.]+$/g, ""), "en", "piece", TSV + " (" + t.ar + ")");
+}
 
 // 4. Output (UTF-8 with BOM so Excel shows Arabic correctly).
 const have = new Set(fs.existsSync(ASSETS) ? fs.readdirSync(ASSETS).map(n => n.replace(/\.[^.]+$/, "")) : []);

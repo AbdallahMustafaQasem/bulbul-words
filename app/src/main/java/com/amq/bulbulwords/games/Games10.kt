@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import com.amq.bulbulwords.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -96,7 +96,7 @@ private fun g10Prompt(rd: G10Round): String {
     val a = rd.targets[0].text(lang)
     val b = rd.targets.getOrNull(1)?.text(lang)
     return if (lang == Lang.EN) {
-        if (b == null) "Give me the $a" else "Give me the $a, then the $b"
+        if (b == null) "Give me the ${a.inSentence()}" else "Give me the ${a.inSentence()}, then the ${b.inSentence()}"
     } else {
         if (b == null) "أعطني ${arDef(a)}" else "أعطني ${arDef(a)} ثم ${arDef(b)}"
     }

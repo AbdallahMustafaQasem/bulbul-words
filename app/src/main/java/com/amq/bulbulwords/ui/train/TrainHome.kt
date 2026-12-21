@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import com.amq.bulbulwords.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -62,6 +62,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -109,14 +111,18 @@ enum class WagonId(val title: String, val en: String, val color: Color, val icon
     PARENTS("الأهل", "Parents", Color(0xFF7D8597), "🔒", listOf("👨‍👩‍👧")),
 }
 
+/** 1 = close up; smaller = the camera is further back on the home screen. */
+private const val CAMERA_ZOOM = 0.68f
+
 /** Is it night right now? (or the space world, which is always starry) */
 private fun isNight(st: Station): Boolean {
     val h = java.time.LocalTime.now().hour
     return st.id == 7 || h >= 19 || h < 6
 }
 
-private fun greeting(): String {
-    val n = Settings.childName.ifBlank { null }
+/** [name] false for the voice: a recorded greeting cannot contain the child's name. */
+private fun greeting(name: Boolean = true): String {
+    val n = if (name) Settings.childName.ifBlank { null } else null
     val h = java.time.LocalTime.now().hour
     val base = when { h < 12 -> "صباح الخير"; h < 18 -> "مرحبًا"; else -> "مساء الخير" }
     return if (n != null) "$base يا $n!" else "$base!"
@@ -163,8 +169,8 @@ fun TrainHome(
         speaker.sayText(
             when {
                 away >= 2 -> "اشتقت لك! هيا نركب القطار"
-                season != Season.NONE -> "${season.greeting} ${greeting()}"
-                else -> "${greeting()} اختر عربة"
+                season != Season.NONE -> "${season.greeting} ${greeting(name = false)}"
+                else -> "${greeting(name = false)} اختر عربة"
             }, Lang.FUSHA,
         )
         delay(1800); bulbulMood = Mood.IDLE
@@ -189,7 +195,7 @@ fun TrainHome(
         if (showHand) { showHand = false; Engage.markTutorial("train") }
         scope.launch {
             Sounds.playFx(Fx.TOOT, 0.5f)
-            speaker.sayText(if (Settings.lang == Lang.EN) w.en else w.title, Settings.lang)
+            speaker.sayText(w.title, Lang.FUSHA)
             speed.animateTo(0f, tween(350))
             onWagon(w)
             speed.snapTo(1f)
@@ -207,8 +213,17 @@ fun TrainHome(
         val clock = rememberClock(!Motion.reduced)
         val world = clock * 70f * (if (Motion.reduced) 0f else 1f) // px-ish units scaled by density inside
 
+        // The train drives the way the language reads: leftward in Arabic, rightward in English.
+        val right = com.amq.bulbulwords.data.I18n.english
+        val flip = if (right) Modifier.graphicsLayer { scaleX = -1f } else Modifier
+        // Camera zoom: the whole world (scenery, train, flowers) is drawn a little smaller so more of it fits.
+        val real = LocalDensity.current
+        val zoomed = remember(real) { Density(real.density * CAMERA_ZOOM, real.fontScale) }
+
         // Background world
-        Scene(station, night, season, world * speed.value.coerceAtLeast(0.05f), fgH, Modifier.fillMaxSize())
+        CompositionLocalProvider(LocalDensity provides zoomed) {
+            Scene(station, night, season, world * speed.value.coerceAtLeast(0.05f), fgH, Modifier.fillMaxSize().then(flip))
+        }
 
         Column(Modifier.fillMaxSize()) {
             Header(
@@ -247,12 +262,12 @@ fun TrainHome(
             }
             // The train
             val scroll = rememberScrollState()
-            // Arabic reads right-to-left, so the train drives leftward: it rolls in from the right edge.
+            // It rolls in from the side it drives away from.
             val arrive = remember { Animatable(if (Motion.reduced) 0f else 1f) }
             LaunchedEffect(Unit) { if (!Motion.reduced) { delay(300); arrive.animateTo(0f, tween(2600, easing = androidx.compose.animation.core.FastOutSlowInEasing)) } }
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            CompositionLocalProvider(LocalLayoutDirection provides if (right) LayoutDirection.Rtl else LayoutDirection.Ltr, LocalDensity provides zoomed) {
                 Row(
-                    Modifier.fillMaxWidth().height(trainH + 24.dp).graphicsLayer { translationX = arrive.value * size.width }.horizontalScroll(scroll),
+                    Modifier.fillMaxWidth().height(trainH + 24.dp).graphicsLayer { translationX = arrive.value * size.width * (if (right) -1 else 1) }.horizontalScroll(scroll),
                     verticalAlignment = Alignment.Bottom,
                     horizontalArrangement = Arrangement.Start,
                 ) {
@@ -283,10 +298,10 @@ fun TrainHome(
             if (!Engage.seenTutorial("trainScroll")) {
                 LaunchedEffect(scroll.value) { if (scroll.value > 200) Engage.markTutorial("trainScroll") }
             }
-            Box(Modifier.fillMaxWidth().height(fgH)) {
+            CompositionLocalProvider(LocalDensity provides zoomed) { Box(Modifier.fillMaxWidth().height(fgH)) {
                 if (!Engage.seenTutorial("trainScroll")) Text("👈 اسحب القطار لترى كل العربات", Modifier.align(Alignment.Center).zIndex(2f).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.9f)).padding(horizontal = 14.dp, vertical = 6.dp).pulse(0.97f, 1.03f), fontWeight = FontWeight.Bold, color = Ink, fontSize = 14.sp)
-                Foreground(world * speed.value, station, Modifier.fillMaxSize())
-            }
+                Foreground(world * speed.value, station, Modifier.fillMaxSize().then(flip))
+            } }
         }
         Confetti(confetti)
         reward?.let { r -> RewardDialog(r) { reward = null } }
@@ -624,7 +639,7 @@ private fun Wagon(w: WagonId, h: Dp, clock: Float, nudged: Boolean, onClick: () 
             }
             // undercarriage + wheels
             drawRect(Color(0xFF3D3D4E), Offset(18 * d, bodyBottom - 4 * d), Size(W - 36 * d, 10 * d))
-            val ang = clock * 360f
+            val ang = clock * 360f * (if (com.amq.bulbulwords.data.I18n.english) 1 else -1)
             wheel(Offset(W * 0.25f, H - 22 * d), 18 * d, ang)
             wheel(Offset(W * 0.75f, H - 22 * d), 18 * d, ang)
         }
@@ -643,7 +658,7 @@ private fun Wagon(w: WagonId, h: Dp, clock: Float, nudged: Boolean, onClick: () 
             Text(
                 "${w.icon} ${if (Settings.lang == Lang.EN) w.en else w.title}",
                 Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.92f)).padding(horizontal = 12.dp, vertical = 3.dp),
-                fontSize = (h.value * 0.085f).sp, fontWeight = FontWeight.Black, color = Ink, maxLines = 1,
+                fontSize = (h.value * 0.1f).sp, fontWeight = FontWeight.Black, color = Ink, maxLines = 1,
             )
         }
         // decorations on the roof
@@ -671,8 +686,8 @@ private fun MysteryWagon(h: Dp, clock: Float, onClick: () -> Unit) {
                 Offset(4 * d, top), Size(W - 8 * d, bottom - top), CornerRadius(20 * d),
             )
             drawRect(Color(0xFF3D3D4E), Offset(16 * d, bottom - 4 * d), Size(W - 32 * d, 10 * d))
-            wheel(Offset(W * 0.27f, H - 22 * d), 17 * d, clock * 360f)
-            wheel(Offset(W * 0.73f, H - 22 * d), 17 * d, clock * 360f)
+            wheel(Offset(W * 0.27f, H - 22 * d), 17 * d, clock * 360f * (if (com.amq.bulbulwords.data.I18n.english) 1 else -1))
+            wheel(Offset(W * 0.73f, H - 22 * d), 17 * d, clock * 360f * (if (com.amq.bulbulwords.data.I18n.english) 1 else -1))
         }
         Text("❓", fontSize = (h.value * 0.3f).sp, modifier = Modifier.align(Alignment.Center).offset(y = (-10).dp).pulse().wiggle(true, 10f))
         Text("×2 ⭐", fontSize = 13.sp, fontWeight = FontWeight.Black, color = Ink,
@@ -689,8 +704,8 @@ private fun PassengerCoach(riders: List<String>, h: Dp, clock: Float) {
             val top = H * 0.36f; val bottom = H - 34 * d
             drawRoundRect(Color(0xFFFFD166), Offset(4 * d, top), Size(W - 8 * d, bottom - top), CornerRadius(16 * d))
             drawRect(Color(0xFF3D3D4E), Offset(16 * d, bottom - 4 * d), Size(W - 32 * d, 10 * d))
-            wheel(Offset(W * 0.27f, H - 22 * d), 17 * d, clock * 360f)
-            wheel(Offset(W * 0.73f, H - 22 * d), 17 * d, clock * 360f)
+            wheel(Offset(W * 0.27f, H - 22 * d), 17 * d, clock * 360f * (if (com.amq.bulbulwords.data.I18n.english) 1 else -1))
+            wheel(Offset(W * 0.73f, H - 22 * d), 17 * d, clock * 360f * (if (com.amq.bulbulwords.data.I18n.english) 1 else -1))
         }
         Row(Modifier.align(Alignment.Center).offset(y = (-4).dp), horizontalArrangement = Arrangement.spacedBy((-4).dp)) {
             riders.take(4).forEachIndexed { i, e -> Text(e, fontSize = (h.value * 0.15f).sp, modifier = Modifier.floating(6f, 900 + i * 170, i * 80)) }
@@ -704,10 +719,10 @@ internal fun Locomotive(h: Dp, clock: Float, season: Season, onClick: () -> Unit
     val color = Engage.trainColor()
     val model = Engage.trainModel()
     val rainbow = Engage.selected(com.amq.bulbulwords.data.ItemKind.COLOR) == "c_rainbow"
-    // Drawn facing right, then mirrored so it faces left: the train drives right-to-left like Arabic text.
+    // Drawn facing right; mirrored in Arabic so the train drives right-to-left like the text.
     // Fixed LTR inside so the driver sits in the cab whatever the screen direction.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-    Box(Modifier.width(width).height(h).graphicsLayer { scaleX = -1f }.bouncyClick(sound = false, onClick = onClick)) {
+    Box(Modifier.width(width).height(h).graphicsLayer { scaleX = if (com.amq.bulbulwords.data.I18n.english) 1f else -1f }.bouncyClick(sound = false, onClick = onClick)) {
         Canvas(Modifier.fillMaxSize()) {
             val W = size.width; val H = size.height; val d = density
             val bottom = H - 34 * d

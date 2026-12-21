@@ -26,7 +26,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import com.amq.bulbulwords.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -310,7 +310,7 @@ private fun ConcertStage(ctx: ActCtx) {
     val t = rememberClock()
     LaunchedEffect(Unit) { Sounds.playFx(Fx.DRUMROLL); delay(500); curtain.animateTo(1f, tween(1400, easing = FastOutSlowInEasing)); Sounds.playFx(Fx.APPLAUSE, 0.5f) }
     DisposableEffect(Unit) { onDispose { stop() } }
-    ActFrame(ctx, "🎭 مسرح الحفلة", bg = Brush.verticalGradient(listOf(Color(0xFF2B1B3D), Color(0xFF4A2C5E)))) {
+    ActFrame(ctx, "🎭 مسرح الحفلة", bg = Brush.verticalGradient(listOf(Color(0xFF2B1B3D), Color(0xFF4A2C5E))), titleColor = Color.White) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val w = maxWidth; val h = maxHeight
             Canvas(Modifier.fillMaxSize()) {
@@ -328,7 +328,7 @@ private fun ConcertStage(ctx: ActCtx) {
                 val col = i % 4; val row = i / 4
                 val on = playing == i
                 Column(
-                    Modifier.offset(x = w * (0.03f + col * 0.24f), y = h * (0.16f + row * 0.26f)).width(w * 0.22f).bouncyClick {
+                    Modifier.offset(x = 26.dp + (w - 52.dp) * (col * 0.25f), y = h * (0.16f + row * 0.26f)).width((w - 52.dp) * 0.25f).bouncyClick {
                         stop(); playing = i
                         val song = Songs.LIST.random()
                         stop = Music.playOnce(Song(song.id, song.title, song.emoji, song.bpm + 20, song.notes.take(10), inst), inst, onDone = { playing = -1; clap++; Sounds.playFx(Fx.APPLAUSE, 0.6f) })
@@ -342,9 +342,9 @@ private fun ConcertStage(ctx: ActCtx) {
                 }
             }
             // audience
-            Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 listOf("🧒", "👧", "👦", "👶", "🧑", "👵", "👴").forEachIndexed { k, e ->
-                    Text(if (clap % 2 == 1 && k % 2 == 0) "👏" else e, fontSize = 34.sp, modifier = Modifier.graphicsLayer { rotationZ = sin(t * 3 + k) * 8; translationY = if (playing >= 0) sin(t * 8 + k) * 8 * density else 0f })
+                    Text(if (clap % 2 == 1 && k % 2 == 0) "👏" else e, fontSize = 28.sp, modifier = Modifier.graphicsLayer { rotationZ = sin(t * 3 + k) * 8; translationY = if (playing >= 0) sin(t * 8 + k) * 8 * density else 0f })
                 }
             }
             // curtains
@@ -372,7 +372,7 @@ private fun Bedrooms(ctx: ActCtx) {
     DisposableEffect(sel) { Music.playLoop(room.song, beat = false, gain = 0.4f); onDispose { Music.stop() } }
     val t = rememberClock()
     val dark by animateFloatAsState(if (light) 0f else 0.62f, tween(900), label = "dark")
-    ActFrame(ctx, "🌙 ${room.name}", bg = Brush.verticalGradient(listOf(room.wall, Color(0xFF2B2160)))) {
+    ActFrame(ctx, "🌙 ${room.name}", bg = Brush.verticalGradient(listOf(room.wall, Color(0xFF2B2160))), titleColor = Color.White) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 rooms.forEachIndexed { i, r ->
@@ -445,7 +445,7 @@ private fun DjBoard(ctx: ActCtx) {
             delay(230)
         }
     }
-    ActFrame(ctx, "🎧 لوحة DJ", bg = Brush.verticalGradient(listOf(Color(0xFF1E1840), Color(0xFF3B2F63)))) {
+    ActFrame(ctx, "🎧 لوحة DJ", bg = Brush.verticalGradient(listOf(Color(0xFF1E1840), Color(0xFF3B2F63))), titleColor = Color.White) {
         Column(Modifier.fillMaxSize().padding(10.dp)) {
             Row(Modifier.fillMaxWidth().padding(4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 repeat(8) { i -> Box(Modifier.size(16.dp).clip(CircleShape).background(if (step == i) Color(0xFF00F5D4) else Color(0x33FFFFFF))) }

@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import com.amq.bulbulwords.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -94,9 +94,9 @@ private fun g6Prompt(rd: G6Round): String {
     val t = rd.target.text(lang)
     return if (rd.feed) {
         val a = rd.subject?.text(lang) ?: ""
-        if (lang == Lang.EN) "The $a wants $t" else "${arDef(a)} يريد $t"
+        if (lang == Lang.EN) "The ${a.inSentence()} wants the ${t.inSentence()}" else "${arDef(a)} يريد $t"
     } else {
-        if (lang == Lang.EN) "Put on the $t" else "ألبس ${arDef(t)}"
+        if (lang == Lang.EN) "Put on the ${t.inSentence()}" else "ألبس ${arDef(t)}"
     }
 }
 
