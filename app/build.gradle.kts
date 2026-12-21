@@ -11,6 +11,8 @@ val keystoreProps = Properties().apply {
 }
 
 android {
+    // Voice recordings in assets/voice must stay uncompressed so MediaPlayer can read them directly.
+    androidResources { noCompress += listOf("wav", "mp3", "ogg", "m4a") }
     namespace = "com.amq.bulbulwords"
     compileSdk {
         version = release(37)

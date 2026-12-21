@@ -216,6 +216,7 @@ fun TrainHome(
                 onBulbul = { bulbulMood = Mood.HAPPY; Sounds.playFx(Fx.BOING); speaker.sayText("تغريد! أنا بلبل", Lang.FUSHA); scope.launch { delay(1500); bulbulMood = Mood.IDLE } },
                 onJourney = onJourney, onGarage = onGarage,
             )
+            LanguageSwitch(Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(8.dp))
             SunStamps()
             Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -339,6 +340,27 @@ private fun Header(night: Boolean, stage: Int, mood: Mood, stars: Int, station: 
         )
         Spacer(Modifier.width(6.dp))
         SoundToggles()
+    }
+}
+
+/** The app's only language switch: it changes the words and voices on every screen. */
+@Composable
+private fun LanguageSwitch(modifier: Modifier = Modifier) {
+    Row(
+        modifier.padding(top = 4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.9f)).padding(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("🌐", Modifier.padding(horizontal = 8.dp), fontSize = 20.sp)
+        Lang.values().forEach { l ->
+            val on = Settings.lang == l
+            Text(
+                l.label,
+                Modifier.clip(RoundedCornerShape(50)).background(if (on) Color(0xFF4361EE) else Color.Transparent)
+                    .clickable { if (!on) { Settings.lang = l; Settings.save(); Sounds.playFx(Fx.POP) } }
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                fontSize = 16.sp, fontWeight = FontWeight.Black, color = if (on) Color.White else Ink,
+            )
+        }
     }
 }
 

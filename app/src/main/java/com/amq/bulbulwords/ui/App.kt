@@ -451,8 +451,6 @@ private fun HomeTab(onLearn: (Category) -> Unit, speaker: Speaker) {
             )
         }
         Spacer(Modifier.height(12.dp))
-        LangChips()
-        Spacer(Modifier.height(12.dp))
         LazyVerticalGrid(
             GridCells.Fixed(gridCols(170, 2, 5)),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -482,21 +480,6 @@ private fun HomeTab(onLearn: (Category) -> Unit, speaker: Speaker) {
                 }
             }
             item { Spacer(Modifier.height(8.dp)) }
-        }
-    }
-}
-
-@Composable
-private fun LangChips() {
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Lang.values().forEach { l ->
-            val sel = Settings.lang == l
-            Text(
-                l.label,
-                Modifier.clip(RoundedCornerShape(50)).clickable { Settings.lang = l; Settings.save(); Sfx.tap() }
-                    .background(if (sel) Ink else Color.White).padding(horizontal = 14.dp, vertical = 8.dp),
-                color = if (sel) Color.White else Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp,
-            )
         }
     }
 }
@@ -533,7 +516,6 @@ private fun LearnScreen(cat: Category, speaker: Speaker, onBack: () -> Unit) {
             Spacer(Modifier.width(8.dp))
             Text("‪${pager.currentPage + 1}/${words.size}‬", fontWeight = FontWeight.Bold, color = Ink)
         }
-        Box(Modifier.padding(horizontal = 12.dp)) { LangChips() }
         HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { i ->
             val w = words[i]
             Column(
@@ -766,11 +748,6 @@ private fun SettingsTab(speaker: Speaker) {
                     color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp,
                 )
             }
-        }
-        Card2 {
-            Text("اللغة", fontWeight = FontWeight.Bold, color = Ink)
-            Spacer(Modifier.height(8.dp))
-            LangChips()
         }
         Card2 {
             Text("🎂 عيد ميلاد الطفل (شهر-يوم، مثل 05-21)", fontWeight = FontWeight.Bold, color = Ink)
@@ -1195,7 +1172,6 @@ private fun LearnTablet(cat: Category, speaker: Speaker, onBack: () -> Unit) {
                 if (Settings.lang == Lang.EN) cat.en else cat.ar, Modifier.weight(1f),
                 fontSize = 30.sp, fontWeight = FontWeight.Black, color = Ink,
             )
-            LangChips()
         }
         Spacer(Modifier.height(16.dp))
         Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {

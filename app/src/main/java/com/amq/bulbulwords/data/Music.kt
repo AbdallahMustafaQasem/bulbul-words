@@ -28,7 +28,11 @@ object Synth {
     /** Master gain for instruments and effects (0..1). */
     @Volatile var master = 0.9f
 
+    /** False while the app is in the background: every sound (synth, music, speech, recordings) stays silent. */
+    @Volatile var foreground = true
+
     fun play(data: FloatArray, gain: Float = 1f) {
+        if (!foreground) return
         synchronized(lock) {
             if (voices.size > 24) voices.removeAt(0)
             voices.add(Voice(data, gain))
@@ -426,9 +430,19 @@ object Music {
     @Volatile var current: String? = null
         private set
 
+    private var paused: Triple<Song, Boolean, Float>? = null
+    private var looping: Triple<Song, Boolean, Float>? = null
+
+    /** App went to the background: stop the loop but remember it. */
+    fun pause() { val l = looping; stop(); paused = l }
+    /** App came back: start the remembered loop again. */
+    fun resume() { val p = paused ?: return; paused = null; playLoop(p.first, p.second, p.third) }
+
     fun playLoop(song: Song, beat: Boolean = true, gain: Float = 0.32f) {
         if (current == song.id) return
         stop()
+        if (!Synth.foreground) { paused = Triple(song, beat, gain); return }
+        looping = Triple(song, beat, gain)
         if (!Settings.musicOn || Settings.calm) return
         val my = ++gen
         current = song.id
@@ -464,7 +478,7 @@ object Music {
         }.apply { isDaemon = true; start() }
     }
 
-    fun stop() { gen++; current = null }
+    fun stop() { gen++; current = null; looping = null; paused = null }
 
     /** Plays a song once (instrument "listen" mode). [onNote] gets each note index as it sounds. */
     fun playOnce(song: Song, inst: Inst = song.inst, tempo: Float = 1f, onNote: (Int) -> Unit = {}, onDone: () -> Unit = {}): () -> Unit {

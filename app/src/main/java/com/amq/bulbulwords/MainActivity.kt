@@ -35,13 +35,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        com.amq.bulbulwords.data.Synth.foreground = true
+        com.amq.bulbulwords.data.Music.resume()
         com.amq.bulbulwords.data.Ads.onAppForegrounded(this)
     }
 
     override fun onStop() {
         com.amq.bulbulwords.data.Ads.onAppBackgrounded()
-        com.amq.bulbulwords.data.Music.stop()
+        // Silence everything in the background; the home loop comes back in onStart.
+        com.amq.bulbulwords.data.Synth.foreground = false
+        com.amq.bulbulwords.data.Music.pause()
         com.amq.bulbulwords.data.Synth.shutdown()
+        if (::speaker.isInitialized) speaker.stop()
         super.onStop()
     }
 

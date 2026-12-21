@@ -22,6 +22,7 @@ class Speaker(context: Context) {
     private lateinit var tts: TextToSpeech
 
     init {
+        VoiceBank.init(appContext)
         tts = TextToSpeech(context.applicationContext) { status ->
             ready = status == TextToSpeech.SUCCESS
             if (ready) arabicOk = tts.isLanguageAvailable(Locale("ar")) >= TextToSpeech.LANG_AVAILABLE
@@ -35,7 +36,17 @@ class Speaker(context: Context) {
 
     /** Speak arbitrary [text] with the voice for [lang]. */
     fun sayText(text: String, lang: Lang = Settings.lang, queue: Boolean = false, slow: Boolean = false) {
-        if (!ready || !Settings.voiceOn) return
+        if (!Settings.voiceOn || !Synth.foreground) return
+        // A recording in assets/voice wins over the robot voice (see VoiceBank / voice/VOICES.csv).
+        val rec = VoiceBank.plan(text, lang)
+        VoiceBank.noteHeard(text, lang, rec != null)
+        if (rec != null) {
+            if (!queue && ready) tts.stop()
+            VoiceBank.play(appContext, rec, append = queue, slow = slow)
+            return
+        }
+        if (!ready) return
+        if (!queue) VoiceBank.stop()
         val loc = localeFor(lang)
         if (tts.setLanguage(loc) < TextToSpeech.LANG_AVAILABLE) tts.setLanguage(Locale("ar"))
         tts.setSpeechRate(if (slow) 0.4f else Settings.speechRate)
@@ -65,8 +76,8 @@ class Speaker(context: Context) {
         sayText(s, if (Settings.lang == Lang.EN) Lang.FUSHA else Settings.lang)
     }
 
-    fun stop() { tts.stop() }
-    fun shutdown() { tts.stop(); tts.shutdown() }
+    fun stop() { tts.stop(); VoiceBank.stop(); player?.let { try { it.stop() } catch (_: Exception) {}; it.release() }; player = null }
+    fun shutdown() { stop(); tts.shutdown() }
 }
 
 /** Short synthesized sound effects (generated in code, no audio files needed). */
