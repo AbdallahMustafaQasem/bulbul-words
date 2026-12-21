@@ -246,44 +246,44 @@ fun TrainHome(
             }
             // The train
             val scroll = rememberScrollState()
-            LaunchedEffect(scroll.maxValue > 0) {
-                if (scroll.maxValue > 0 && !Motion.reduced) { scroll.scrollTo(scroll.maxValue); delay(300); scroll.animateScrollTo(0, tween(3200, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
-            }
+            // Arabic reads right-to-left, so the train drives leftward: it rolls in from the right edge.
+            val arrive = remember { Animatable(if (Motion.reduced) 0f else 1f) }
+            LaunchedEffect(Unit) { if (!Motion.reduced) { delay(300); arrive.animateTo(0f, tween(2600, easing = androidx.compose.animation.core.FastOutSlowInEasing)) } }
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(
-                    Modifier.fillMaxWidth().height(trainH + 24.dp).horizontalScroll(scroll, reverseScrolling = true),
+                    Modifier.fillMaxWidth().height(trainH + 24.dp).graphicsLayer { translationX = arrive.value * size.width }.horizontalScroll(scroll),
                     verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.End,
+                    horizontalArrangement = Arrangement.Start,
                 ) {
-                    Spacer(Modifier.width(24.dp))
-                    val wagons = WagonId.values().toList().reversed()
-                    val passengers = remember(ver) { passengersList() }
-                    if (passengers.isNotEmpty()) { PassengerCoach(passengers, trainH, clock); Coupler(trainH) }
-                    wagons.forEach { w ->
-                        if (w == WagonId.MUSIC && !Engage.mysteryDone()) {
-                            MysteryWagon(trainH, clock) { lastTouch = System.currentTimeMillis(); onMystery() }
-                            Coupler(trainH)
-                        }
-                        Box {
-                            Wagon(w, trainH, clock, nudge == w, onClick = { open(w) })
-                            if (showHand && w == WagonId.LEARN) PointingHand(Modifier.align(Alignment.Center).offset(y = 30.dp))
-                            if (w == WagonId.HOME && Engage.dailyGiftReady()) Text("🎁", fontSize = 30.sp, modifier = Modifier.align(Alignment.TopCenter).offset(y = (-18).dp).wiggle())
-                        }
-                        Coupler(trainH)
-                    }
+                    Spacer(Modifier.width(16.dp))
                     Locomotive(trainH, clock, season, onClick = {
                         lastTouch = System.currentTimeMillis()
                         Sounds.playFx(Engage.whistle()); bulbulMood = Mood.WAVE
                         scope.launch { delay(1500); bulbulMood = Mood.IDLE }
                     }, mood = bulbulMood)
-                    Spacer(Modifier.width(16.dp))
+                    val wagons = WagonId.values().toList()
+                    val passengers = remember(ver) { passengersList() }
+                    wagons.forEach { w ->
+                        Coupler(trainH)
+                        Box {
+                            Wagon(w, trainH, clock, nudge == w, onClick = { open(w) })
+                            if (showHand && w == WagonId.LEARN) PointingHand(Modifier.align(Alignment.Center).offset(y = 30.dp))
+                            if (w == WagonId.HOME && Engage.dailyGiftReady()) Text("🎁", fontSize = 30.sp, modifier = Modifier.align(Alignment.TopCenter).offset(y = (-18).dp).wiggle())
+                        }
+                        if (w == WagonId.MUSIC && !Engage.mysteryDone()) {
+                            Coupler(trainH)
+                            MysteryWagon(trainH, clock) { lastTouch = System.currentTimeMillis(); onMystery() }
+                        }
+                    }
+                    if (passengers.isNotEmpty()) { Coupler(trainH); PassengerCoach(passengers, trainH, clock) }
+                    Spacer(Modifier.width(24.dp))
                 }
             }
             if (!Engage.seenTutorial("trainScroll")) {
                 LaunchedEffect(scroll.value) { if (scroll.value > 200) Engage.markTutorial("trainScroll") }
             }
             Box(Modifier.fillMaxWidth().height(fgH)) {
-                if (!Engage.seenTutorial("trainScroll")) Text("👉 اسحب القطار لترى كل العربات", Modifier.align(Alignment.Center).zIndex(2f).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.9f)).padding(horizontal = 14.dp, vertical = 6.dp).pulse(0.97f, 1.03f), fontWeight = FontWeight.Bold, color = Ink, fontSize = 14.sp)
+                if (!Engage.seenTutorial("trainScroll")) Text("👈 اسحب القطار لترى كل العربات", Modifier.align(Alignment.Center).zIndex(2f).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.9f)).padding(horizontal = 14.dp, vertical = 6.dp).pulse(0.97f, 1.03f), fontWeight = FontWeight.Bold, color = Ink, fontSize = 14.sp)
                 Foreground(world * speed.value, station, Modifier.fillMaxSize())
             }
         }
@@ -456,7 +456,7 @@ private fun Scene(st: Station, night: Boolean, season: Season, world: Float, fgH
             val p = Path(); p.moveTo(0f, railY)
             var x = 0f
             val off = world * speed * d
-            while (x <= w + 10) { p.lineTo(x, base - amp * (0.5f + 0.5f * sin((x + off) / len))); x += 8f }
+            while (x <= w + 10) { p.lineTo(x, base - amp * (0.5f + 0.5f * sin((x - off) / len))); x += 8f }
             p.lineTo(w, railY); p.close(); drawPath(p, col)
         }
         val g = st.ground
@@ -682,7 +682,10 @@ internal fun Locomotive(h: Dp, clock: Float, season: Season, onClick: () -> Unit
     val color = Engage.trainColor()
     val model = Engage.trainModel()
     val rainbow = Engage.selected(com.amq.bulbulwords.data.ItemKind.COLOR) == "c_rainbow"
-    Box(Modifier.width(width).height(h).bouncyClick(sound = false, onClick = onClick)) {
+    // Drawn facing right, then mirrored so it faces left: the train drives right-to-left like Arabic text.
+    // Fixed LTR inside so the driver sits in the cab whatever the screen direction.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+    Box(Modifier.width(width).height(h).graphicsLayer { scaleX = -1f }.bouncyClick(sound = false, onClick = onClick)) {
         Canvas(Modifier.fillMaxSize()) {
             val W = size.width; val H = size.height; val d = density
             val bottom = H - 34 * d
@@ -760,6 +763,7 @@ internal fun Locomotive(h: Dp, clock: Float, season: Season, onClick: () -> Unit
         }
         if (season == Season.BIRTHDAY) Text("🎂", fontSize = 30.sp, modifier = Modifier.align(Alignment.TopEnd).offset(x = (-20).dp, y = (h.value * 0.25f).dp))
     }
+}
 }
 
 // ───────────────────────── Surprises ─────────────────────────

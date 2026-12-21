@@ -44,13 +44,13 @@ import kotlinx.coroutines.launch
 /** A short train intro shown once per launch. Tap to skip. */
 @Composable
 fun IntroSplash(onDone: () -> Unit) {
-    val x = remember { Animatable(-0.6f) }
+    val x = remember { Animatable(1.05f) }
     val clock = rememberClock()
     LaunchedEffect(Unit) {
         if (Settings.calm) { delay(600); onDone(); return@LaunchedEffect }
         Sounds.playFx(Fx.TOOT, 0.7f)
         launch { delay(400); Sounds.playFx(Fx.CHUGGA, 0.5f) }
-        x.animateTo(1.2f, tween(2300, easing = LinearEasing))
+        x.animateTo(-0.75f, tween(2300, easing = LinearEasing))
         onDone()
     }
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF6EC6FF), Color(0xFFBDE7FF), Color(0xFFFFF3D6)))).bouncyClick(sound = false) { onDone() }) {
@@ -64,7 +64,8 @@ fun IntroSplash(onDone: () -> Unit) {
         }
         BoxWithConstraints(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(bottom = 90.dp)) {
             Box(Modifier.fillMaxWidth().height(10.dp).align(Alignment.BottomCenter).background(Color(0xFF8D6E63)))
-            Box(Modifier.graphicsLayer { translationX = x.value * constraints.maxWidth }) {
+            // Enters from the right and leaves on the left (right-to-left, like Arabic).
+            Box(Modifier.align(androidx.compose.ui.AbsoluteAlignment.BottomLeft).graphicsLayer { translationX = x.value * constraints.maxWidth }) {
                 Locomotive(150.dp, clock, Seasons.current(), {}, Mood.HAPPY)
             }
         }
