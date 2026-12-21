@@ -1032,7 +1032,7 @@ ar_2286df8e.mp3,العربية,قل,جزء من جملة,,app/src/main/java/com/
 ar_2dfb514e.mp3,العربية,هو,جزء من جملة,,app/src/main/java/com/amq/bulbulwords/games/Games9.kt:67
 ar_f565aadf.mp3,العربية,هيا نلعب! جرّب,جزء من جملة,,app/src/main/java/com/amq/bulbulwords/ui/train/TrainHome.kt:183
 ar_80cac41a.mp3,العربية,وأخيراً,جزء من جملة,,app/src/main/java/com/amq/bulbulwords/games/Games7.kt:148
-ar_f9be74f7.mp3,العربية,وصلنا إلى,جزء من جملة,,app/src/main/java/com/amq/bulbulwords/ui/train/TrainHome.kt:293
+ar_f9be74f7.mp3,العربية,وصلنا إلى,جزء من جملة,,app/src/main/java/com/amq/bulbulwords/ui/train/TrainHome.kt:294
 ar_3baa212f.mp3,العربية,يريد,جزء من جملة,,app/src/main/java/com/amq/bulbulwords/games/Games6.kt:97
 ar_33bc0a23.mp3,العربية,يساوي كم؟,جزء من جملة,,app/src/main/java/com/amq/bulbulwords/games/LearnGames.kt:387
 ar_a4be00cd.mp3,العربية,أبيض,عبارة داخل لعبة,,app/src/main/java/com/amq/bulbulwords/games/Games2.kt:261 | app/src/main/java/com/amq/bulbulwords/ui/draw/DrawActs2.kt:182
@@ -1076,7 +1076,7 @@ ar_3b5f80fe.mp3,العربية,الريشة,عبارة داخل لعبة,,app/sr
 ar_f4ec9c39.mp3,العربية,الزهرة,عبارة داخل لعبة,,app/src/main/java/com/amq/bulbulwords/ui/draw/DrawActs2.kt:110
 ar_f7ce2559.mp3,العربية,السعودية,عبارة داخل لعبة,,app/src/main/java/com/amq/bulbulwords/games/LearnGames.kt:100
 ar_d6b88cc6.mp3,العربية,السودان,عبارة داخل لعبة,,app/src/main/java/com/amq/bulbulwords/games/LearnGames.kt:102
-ar_a05593ad.mp3,العربية,الشتاء جميل!,عبارة داخل لعبة,,app/src/main/java/com/amq/bulbulwords/data/Season.kt:9
+ar_a05593ad.mp3,العربية,الشتاء جميل!,عبارة داخل لعبة,yes,app/src/main/java/com/amq/bulbulwords/data/Season.kt:9
 ar_2048f867.mp3,العربية,الصغير,عبارة داخل لعبة,,app/src/main/java/com/amq/bulbulwords/games/LearnGames.kt:129 | app/src/main/java/com/amq/bulbulwords/games/NewGames.kt:160
 ar_795d2cb0.mp3,العربية,الصندوق,عبارة داخل لعبة,,app/src/main/java/com/amq/bulbulwords/games/Games8.kt:73
 ar_8f17c218.mp3,العربية,الصين,عبارة داخل لعبة,,app/src/main/java/com/amq/bulbulwords/games/LearnGames.kt:103
@@ -1172,7 +1172,7 @@ ar_eecd64ac.mp3,العربية,شجرة,عبارة داخل لعبة,,app/src/ma
 ar_4937a133.mp3,العربية,شين,عبارة داخل لعبة,,app/src/main/java/com/amq/bulbulwords/ui/draw/DrawActs.kt:134
 ar_a7d79378.mp3,العربية,صاد,عبارة داخل لعبة,,app/src/main/java/com/amq/bulbulwords/ui/draw/DrawActs.kt:134
 ar_a8981250.mp3,العربية,صاروخ لعبة,عبارة داخل لعبة,,app/src/main/java/com/amq/bulbulwords/data/Engage.kt:87
-ar_6dbc4f82.mp3,العربية,صباح الخير,عبارة داخل لعبة,,app/src/main/java/com/amq/bulbulwords/ui/train/TrainHome.kt:121
+ar_6dbc4f82.mp3,العربية,صباح الخير,عبارة داخل لعبة,yes,app/src/main/java/com/amq/bulbulwords/ui/train/TrainHome.kt:121
 ar_9a659cd2.mp3,العربية,صديقك,عبارة داخل لعبة,,app/src/main/java/com/amq/bulbulwords/games/NewGames.kt:160
 ar_677122a6.mp3,العربية,صفارة,عبارة داخل لعبة,,app/src/main/java/com/amq/bulbulwords/data/Engage.kt:75
 ar_9ea11774.mp3,العربية,صفراء,عبارة داخل لعبة,,app/src/main/java/com/amq/bulbulwords/games/FunGames2.kt:438
