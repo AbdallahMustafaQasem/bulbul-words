@@ -1,5 +1,5 @@
 // Generates the recordings listed in voice/VOICES.csv with ElevenLabs into app/src/main/assets/voice/.
-//   node tools/voice/generate.js --lang ar --limit 10     (add --dry to only count)
+//   node tools/voice/generate.js --lang ar --limit 10     (add --dry to only count, --jobs N for N at a time, default 3)
 // Voice, model and settings come from voice/voice_settings.json; --voice <voice_id> overrides the voice.
 // The API key is read from the file .elevenlabs_key in your home folder, or else from ELEVENLABS_API_KEY; never from the repo.
 // Existing files are skipped, so a stopped run continues where it left off.
@@ -12,7 +12,9 @@ const dry = process.argv.includes("--dry");
 
 const rows = fs.readFileSync(path.join(ROOT, "voice/VOICES.csv"), "utf8").replace(/^\uFEFF/, "").split("\r\n").slice(1).filter(Boolean)
   .map(l => [...l.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].map(m => m[1].replace(/^"|"$/g, "").replace(/""/g, '"')))
-  .map(c => ({ file: c[0], text: c[2].replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").trim() }));
+  .map(c => ({ file: c[0], text: c[2].replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").trim() }))
+  // "Letter Alif (أ)": the English voice must not read the Arabic letter in the brackets.
+  .map(r => r.file.startsWith("en_") ? { ...r, text: r.text.replace(/\s*\([^)]*[\u0600-\u06FF][^)]*\)/g, "").trim() } : r);
 const todo = rows.filter(r => r.file.startsWith(lang + "_") && !fs.existsSync(path.join(OUT, r.file))).slice(0, limit);
 console.log(`${lang}: ${todo.length} to generate, ${todo.reduce((n, r) => n + r.text.length, 0)} characters`);
 
@@ -40,5 +42,12 @@ async function speak(r, key) {
   if (!voice) throw new Error(`No voice for "${lang}" in voice/voice_settings.json`);
   fs.mkdirSync(OUT, { recursive: true });
   let done = 0;
-  for (const r of todo) { await speak(r, key); if (++done % 25 === 0 || done === todo.length) console.log(`${done}/${todo.length}`); }
+  const queue = [...todo], jobs = +arg("jobs", 3);
+  const worker = async () => {
+    for (let r; (r = queue.shift()); ) {
+      try { await speak(r, key); } catch (e) { queue.length = 0; throw e; } // one failure stops every worker
+      if (++done % 25 === 0 || done === todo.length) console.log(`${done}/${todo.length}`);
+    }
+  };
+  await Promise.all(Array.from({ length: jobs }, worker));
 })().catch(e => { console.error("Stopped:", e.message); process.exitCode = 1; });

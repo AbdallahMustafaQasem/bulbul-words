@@ -1,8 +1,19 @@
 {
   "model_id": "eleven_v4",
   "output_format": "mp3_44100_64",
-  "settings": { "stability": 0.5, "similarity": 0.75, "clone_strength": 0 },
+  "settings": {
+    "stability": 0.5,
+    "similarity": 0.75,
+    "clone_strength": 0
+  },
   "voices": {
-    "ar": { "name": "Leen - Soft Arabic", "voice_id": "AHbaqQt1RVWdzjGu18Q4" }
+    "ar": {
+      "name": "Leen - Soft Arabic",
+      "voice_id": "AHbaqQt1RVWdzjGu18Q4"
+    },
+    "en": {
+      "name": "Jessica",
+      "voice_id": "cgSgspJ2msm6clMCkdW9"
+    }
   }
 }
