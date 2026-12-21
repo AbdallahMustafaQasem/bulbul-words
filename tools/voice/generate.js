@@ -1,6 +1,6 @@
 // Generates the recordings listed in voice/VOICES.csv with ElevenLabs into app/src/main/assets/voice/.
 //   node tools/voice/generate.js --lang ar --voice <voice_id> --limit 10     (add --dry to only count)
-// The API key is read from ELEVENLABS_API_KEY or from the file .elevenlabs_key in your home folder; never from the repo.
+// The API key is read from the file .elevenlabs_key in your home folder, or else from ELEVENLABS_API_KEY; never from the repo.
 // Existing files are skipped, so a stopped run continues where it left off.
 const fs = require("fs"), path = require("path"), os = require("os");
 const ROOT = path.resolve(__dirname, "..", ".."), OUT = path.join(ROOT, "app/src/main/assets/voice");
@@ -32,7 +32,7 @@ async function speak(r, key) {
 (async () => {
   if (dry) return;
   const file = path.join(os.homedir(), ".elevenlabs_key");
-  const key = (process.env.ELEVENLABS_API_KEY || (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "")).trim();
+  const key = (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : process.env.ELEVENLABS_API_KEY || "").trim();
   if (!key) throw new Error("No API key: save it in " + file);
   if (!voice) throw new Error("Missing --voice <voice_id>");
   fs.mkdirSync(OUT, { recursive: true });
